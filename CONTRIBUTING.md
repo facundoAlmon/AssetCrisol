@@ -1,7 +1,9 @@
 # Contribuir a AssetCrisol
 
+[English](CONTRIBUTING.en.md)
+
 Gracias por querer sumar. Issues y PRs en **español o inglés**; el código, los comentarios y los mensajes del CLI
-van en español. *Issues and PRs are welcome in English or Spanish; code, comments and CLI messages are in Spanish.*
+van en español.
 
 ## Principios (no se negocian en un PR)
 - **Todo local y open source**: nada de servicios pagos ni APIs en la nube, ni para generar ni para probar.
@@ -31,7 +33,7 @@ Todo se prueba local (no hay CI):
 ## Qué tiene que traer un PR
 - Una cosa por PR, con el porqué en la descripción.
 - README **en español y en inglés** si cambia el comportamiento, y CLAUDE.md si cambia el mapa, un contrato o hay un
-  gotcha nuevo. CHANGELOG en *Sin publicar*.
+  gotcha nuevo. CHANGELOG en *Sin publicar* (y su par `CHANGELOG.en.md` en *Unreleased*): los docs son bilingües, cada `.md` con su `.en.md`.
 - Animaciones nuevas **al final** de la hoja (`anim.TODAS`, `armar_iso.NOMBRES`, README).
 - Un modelo nuevo: su licencia en `docs/licencias.md` y `licencias.MODELOS`, y su instalación en `instalar.sh` y
   `doctor` (`MODELOS`/`NODOS`/`PASOS`).

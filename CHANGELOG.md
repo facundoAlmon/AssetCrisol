@@ -1,9 +1,9 @@
 # Changelog
 
+[English](CHANGELOG.en.md)
+
 Los cambios de cada versión de AssetCrisol, del más nuevo al más viejo. Versionado semántico; mientras sea 0.x,
 cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (se avisa acá).
-*English: each version's changes, newest first. Semantic versioning; while on 0.x, any version may change the
-`personaje.json` or sprite-sheet format (noted here).*
 
 ## [Sin publicar]
 

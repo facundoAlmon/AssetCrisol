@@ -5,7 +5,9 @@ referencia en assets de juego: ComfyUI (imagen) → Pixal3D o TRELLIS.2 (malla, 
 headless (rig, pesos, animaciones, render) → hojas de sprites e iso → Godot. También objetos sin rig, vehículos y
 kits de escenario. `README.md` es la doc de usuario (instalación, cada paso, opciones de `personaje.json`): leerlo
 antes de cambios grandes y actualizarlo cuando cambie el comportamiento (y `CHANGELOG.md` > *Sin publicar*). Código,
-comentarios y docs en español. Todo corre local: no proponer servicios pagos ni APIs en la nube.
+comentarios y docs en español. **Docs bilingües**: cada `.md` para usuarios tiene su par en inglés (`README.en.md`,
+`CHANGELOG.en.md`, `ROADMAP.en.md`, `CONTRIBUTING.en.md`, `demo/README.en.md`, `docs/*.en.md`, `docs/licenses.md`):
+al cambiar uno, el otro en el mismo commit. Todo corre local: no proponer servicios pagos ni APIs en la nube.
 
 ## Reglas
 
@@ -289,7 +291,8 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
   comfyui,trellis,blender,config`, ~20 min) y una `malla` de TRELLIS.2 con esa config.
 - Docker: `docker build -t assetcrisol:prueba .` y correr `doctor`, `blender`/`sprites` y una `malla` con UltraTex
   montando los modelos de la PC en `/modelos/comfyui`, `/modelos/hf`, `/modelos/u2net` y `/modelos/dwpose`.
-- **Publicar una versión** (solo cuando el usuario lo pide): `CHANGELOG` *Sin publicar* → `[x.y.z] - fecha` con un
+- **Publicar una versión** (solo cuando el usuario lo pide): `CHANGELOG` *Sin publicar* → `[x.y.z] - fecha` (y
+  *Unreleased* de `CHANGELOG.en.md`) con un
   párrafo que nombre la imagen; commit `Versión x.y.z: CHANGELOG`; tag anotado `vx.y.z`; push con el tag;
   `docker/publicar.sh x.y.z` (árbol limpio; construye acá y sube `:x.y.z` y `:latest` a GHCR, ~25 min); `gh release
   create vx.y.z --title x.y.z --notes-file <notas>` (`--latest`; las alfas iban con `--prerelease`).

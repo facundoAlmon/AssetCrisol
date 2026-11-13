@@ -1,12 +1,12 @@
 # Demo: el taller de Cris
 
+[English](README.en.md)
+
 Un proyecto de Godot 4 chico con los ejemplos de AssetCrisol: Cris camina por su taller en isométrico, entre el horno,
 el yunque, el crisol, la caja de herramientas y el martillo, sobre el piso y las paredes del tema `taller`. Sirve para
 ver cómo se usa lo que sale de AssetCrisol en un juego.
 
 ![Cris camina, corre y golpea en su taller isométrico](../docs/vitrina/img/demo_godot.webp)
-
-*English below.*
 
 ## Correrla
 
@@ -39,22 +39,3 @@ Si en tu `datos_dir` no están los ejemplos, `preparar.sh` los copia de `ejemplo
 - 1 unidad = 1 metro y una baldosa de 1×1 mide 128 px de ancho (`baldosa_px` del estilo).
 - Las texturas del tema se leen como imagen (preparar.sh las copia sin pasar por el importador): en el editor y al
   correrla anda, pero exportar la demo necesitaría importarlas y cargarlas con `load()` (Godot avisa al correrla).
-
----
-
-# Demo: Cris's workshop
-
-A small Godot 4 project with AssetCrisol's examples: Cris walks around her workshop in isometric view, among the
-furnace, the anvil, the crucible, the toolbox and the hammer, on the floor and walls of the `taller` theme.
-
-The assets are not in the repo (they are the steps' output): `preparar.sh` builds them from `ejemplos/` and installs
-them here. You need AssetCrisol installed (the minimum level is enough: it only renders with Blender, no AI) and
-Godot 4.4 or newer, with its path in `config.json` (`godot`): `--instalar` uses it to import.
-
-```bash
-cd demo
-./preparar.sh               # ~5 min: blender, sprites and iso for Cris and her props, the workshop theme, godot --instalar here
-godot --path .              # (the `godot` path in your config.json) or open project.godot in the editor
-```
-
-Arrows or WASD to walk (Shift to run), J / K / L to punch / kick / raise arms, Space to jump.

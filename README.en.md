@@ -16,14 +16,14 @@ Animated characters · props · vehicles · scenery kits → sprites, `.glb` fil
 
 *Cris, the project's main character: isometric sprites generated end to end with AssetCrisol.*
 
-**[Website](https://facundoalmon.github.io/AssetCrisol/)** · [Español](README.md) · [UI manual](docs/ui.en.md) · [Roadmap](ROADMAP.md) · [Start here](#start-here) · [For AI agents](#for-ai-agents) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+**[Website](https://facundoalmon.github.io/AssetCrisol/)** · [Español](README.md) · [UI manual](docs/ui.en.md) · [Roadmap](ROADMAP.en.md) · [Start here](#start-here) · [For AI agents](#for-ai-agents) · [Contributing](CONTRIBUTING.en.md) · [Changelog](CHANGELOG.en.md)
 
 </div>
 
 > [!WARNING]
 > **In development (0.x).** The code works and has been tested with dozens of assets, but versions may break
-> configurations (noted in [CHANGELOG.md](CHANGELOG.md)). What is done and what is next: [ROADMAP.md](ROADMAP.md)
-> (Spanish).
+> configurations (noted in [CHANGELOG.en.md](CHANGELOG.en.md)). What is done and what is next:
+> [ROADMAP.en.md](ROADMAP.en.md).
 
 > [!NOTE]
 > **About names.** The code, the CLI and the config are in Spanish, so step names, keys and files stay in Spanish in
@@ -100,7 +100,7 @@ texture) are always made by a person looking at a candidates sheet.
 | ComfyUI | recent (with the native Pixal3D, TRELLIS.2 and BiRefNet nodes) and the `comfy` CLI (`comfy-cli`) in its venv. |
 | TRELLIS.2 | Microsoft's repo with its own venv (Python 3.10). |
 | Kimodo | **optional**: only to generate new motion clips (the bundled ones are read without Kimodo). |
-| Godot | **optional**: 4.4 or newer, for `godot --instalar` (headless import) and the [demo](demo/README.md). |
+| Godot | **optional**: 4.4 or newer, for `godot --instalar` (headless import) and the [demo](demo/README.en.md). |
 
 **Disk per level** (what `instalar.sh` downloads and installs):
 
@@ -339,7 +339,7 @@ XL Turbo (CreativeML Open RAIL++-M). The workshop ships its 3 chosen textures, a
 checks what it leaves and, if Godot is configured, instantiates the scenes in an empty project: ~3 min, exits with 1
 if something fails.
 
-**Godot demo**: [`demo/`](demo/README.md) is a Godot 4 project where Cris walks around her workshop among her props.
+**Godot demo**: [`demo/`](demo/README.en.md) is a Godot 4 project where Cris walks around her workshop among her props.
 `demo/preparar.sh` does the above and installs it there (~5 min); then `godot --path demo`.
 
 `ejemplos/personajes/cris/` also has the demo gifs, made from its iso sprites:

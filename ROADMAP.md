@@ -1,5 +1,7 @@
 # Roadmap
 
+[English](ROADMAP.en.md)
+
 AssetCrisol está en desarrollo (0.x): el motor funciona y está probado con decenas de personajes y objetos, y la 0.4.0
 (2026-11-04) es la primera versión pensada para que cualquiera la instale y la use. Acá se marca qué está hecho y qué
 falta.
