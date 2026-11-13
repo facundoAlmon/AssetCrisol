@@ -225,6 +225,7 @@ probar:
 | La imagen tiene algo que no pediste en todas las seeds (una prenda, un material) | Imagen | Viene del estilo: Ajustes > *Prompt del estilo* |
 | La espalda copia lo del pecho | Vistas, Malla | Borrar la vista mala y rehacer Vistas; en la malla, *Pintar la espalda con la vista de Qwen* |
 | Cara manchada u ojos raros | Malla | Otra *Seed de UltraTex*; con TRELLIS.2, probar Pixal3D + UltraTex |
+| La ropa se ve lustrada, como de vinilo | Animación, Revisión | En un modelo repintado con UltraTex antes de la versión que saca la luz pintada: *Sacar la luz pintada* (abajo de los pasos; no repinta, la cara no cambia) y rehacer *Rig y animaciones*, *Hoja de sprites* e *Isométrico*. *Volver a la textura con luz* lo deshace |
 | Agujeros o piezas que faltan | Malla | Otra seed de malla (como candidato, para comparar) |
 | Rodillas que doblan para atrás, brazos que giran raro | Guía | Las articulaciones: revisarlas en la guía y acomodarlas a mano |
 | Codos que se aplastan "de plastilina" | Revisión de cerca | README > [Cuando los pesos fallan](../README.md#cuando-los-pesos-fallan) |

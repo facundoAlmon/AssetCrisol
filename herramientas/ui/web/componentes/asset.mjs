@@ -13,8 +13,8 @@ import { EditorZonas } from './zonas.mjs'
 
 // pasos que no están en la cadena de `crisol estado` pero se pueden correr a mano
 const EXTRA = {
-  personaje: ['ultratex', 'retrato'],
-  objeto: ['ultratex'],
+  personaje: ['ultratex', 'luz', 'retrato'],
+  objeto: ['ultratex', 'luz'],
   vehiculo: [],
   escenario: [],
 }
@@ -100,7 +100,9 @@ function Cadena({ d, cola, doctor, cambiar }) {
   const [ayuda, setAyuda] = useState(null)   // el paso con la ayuda abierta
   const [deshaciendo, setDeshaciendo] = useState(null)   // el paso con "Deshacer" abierto
   const siguiente = d.siguiente?.split(' ')[1]
-  const extra = (EXTRA[d.tipo] || []).filter(p => !(p === 'ultratex' && !d.json?.malla?.ultratex))
+  // `luz`: solo en un modelo repintado con UltraTex que todavía tiene la luz pintada
+  const extra = (EXTRA[d.tipo] || []).filter(p => !(p === 'ultratex' && !d.json?.malla?.ultratex) &&
+    !(p === 'luz' && (!d.json?.malla?.ultratex || !d.luz || d.luz.sacada)))
   if (d.json?.malla?.candidatos && !d.json.vehiculo) extra.push('comparar')   // los vehículos comparan en `blender`
   const pasos = d.pasos.filter(p => p.estado !== 'no_aplica')
   const resumen = t('asset.hechos', { h: pasos.filter(p => p.estado === 'hecho').length, n: pasos.length }) +
@@ -131,10 +133,13 @@ function Cadena({ d, cola, doctor, cambiar }) {
         </li>`
       })}
     </ol>
-    ${extra.length > 0 && html`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+    ${(extra.length > 0 || d.luz?.respaldo) && html`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
       ${extra.map(p => html`<button class="boton chico" title=${docPaso(p)} disabled=${!!doctor?.deshabilitados?.[p] || bloqueado(p, d) ||
           corriendo?.paso === p || pendientes.some(x => x.paso === p)}
         onClick=${() => encolar({ paso: p, nombre: d.nombre })}><${Icono} n="correr" />${nombrePaso(p)}</button>`)}
+      ${d.luz?.respaldo && html`<button class="boton chico fantasma" title=${t('luz.restaurar_doc')}
+        disabled=${bloqueado('luz', d) || corriendo?.paso === 'luz' || pendientes.some(x => x.paso === 'luz')}
+        onClick=${() => encolar({ paso: 'luz', nombre: d.nombre, restaurar: true })}><${Icono} n="rehacer" />${t('luz.restaurar')}</button>`}
     </div>`}
   <//></section>`
 }

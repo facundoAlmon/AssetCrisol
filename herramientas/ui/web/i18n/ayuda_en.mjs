@@ -25,6 +25,12 @@ export default {
     mal: 'Another UltraTex seed. If the back copies the chest, turn on "Paint the back with the Qwen view" in Settings > Mesh.',
     readme: '2-mesh-crisol-malla',
   },
+  luz: {
+    hace: 'UltraTex paints the light of its views into the texture (brighter on top, highlights on the fabric) and the render adds its own: clothes look polished. This removes it from the texture of a model that is already painted, without repainting: the face stays the same. New repaints already come out this way; this is for older ones.',
+    mirar: 'After redoing Rig and animations, Sprite sheet and Isometric: that the clothes look matte and the colors stay the same.',
+    mal: 'If you don\'t like it, "Back to the texture with light" leaves the model as it was.',
+    readme: '2-mesh-crisol-malla',
+  },
   guia: {
     hace: 'Renders the mesh from the front and the side with a grid and draws where the joints are (shoulders, elbows, hips, knees...). Only for checking: it changes nothing.',
     mirar: 'Each joint in its place on the body, from the front and the side. Green: deforming bones; orange: controls; yellow: bone heads.',

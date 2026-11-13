@@ -20,6 +20,7 @@ import metodos  # noqa: E402 (herramientas/3_blender: la biblioteca de movimient
 import armar_iso  # noqa: E402 (herramientas/4_sprites: nombre en Godot, fps y loop de cada animación)
 import armar_tira  # noqa: E402 (herramientas/4_sprites: de qué fuente sale el retrato y su caja automática)
 import generar_imagen  # noqa: E402 (herramientas/1_imagen: el prompt armado, para Ajustes)
+import retexturizar_ultratex  # noqa: E402 (herramientas/2_malla: si modelo.glb ya tiene sacada la luz pintada)
 from cola import Cola  # noqa: E402
 
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web')
@@ -551,6 +552,18 @@ def nombres_candidatos(pj):
     return [m.get('motor', 'trellis2')] + list(m.get('candidatos') or {})
 
 
+def luz_del_modelo(pdir):
+    """Para el botón de `crisol luz`: si modelo.glb ya tiene sacada la luz pintada y si hay respaldo para volver."""
+    glb = os.path.join(pdir, 'trabajo', 'malla', 'modelo.glb')
+    if not os.path.isfile(glb):
+        return None
+    try:
+        sacada = retexturizar_ultratex.luz_sacada(glb) is not None
+    except Exception:  # noqa: BLE001 (un GLB a medio escribir: como si no)
+        sacada = False
+    return {'sacada': sacada, 'respaldo': os.path.isdir(os.path.join(pdir, 'trabajo', 'malla', 'con_luz'))}
+
+
 def detalle_asset(n):
     pdir, pj = cargar(n)
     e = est.estado(pdir, pj, n)
@@ -578,6 +591,7 @@ def detalle_asset(n):
             'tiempo_real': tiempo_real(pdir, n) if e['tipo'] in ('personaje', 'objeto') else None,
             'tiempo_real_general': pipeline.CFG.get('tiempo_real'),   # el de config.json (false = apagado para todos)
             'elecciones': elecciones(pdir, pj, e['tipo']), 'licencias': licencias, 'logs': logs,
+            'luz': luz_del_modelo(pdir),
             'mallas_hechas': mallas_hechas(pdir) if e['tipo'] != 'escenario' else {},
             # para el tamaño de los sprites en Ajustes: lo que pone el estilo cuando el json deja null
             'escala': None if e['tipo'] == 'escenario' else {**pj['_estilo']['escala'], 'altura': pj['modelo'].get('altura')},
@@ -1386,6 +1400,8 @@ class Manejador(BaseHTTPRequestHandler):
             pdir, pj = cargar(n)
             tipo = est.estado(pdir, pj, n)['tipo']
             args = [paso, n]
+            if paso == 'luz' and b.get('restaurar'):
+                args.append('--restaurar')
             if paso == 'texturas' and b.get('solo'):
                 if not re.fullmatch(r'[a-z_,]+', b['solo']):
                     raise ValueError('solo: claves separadas por coma')

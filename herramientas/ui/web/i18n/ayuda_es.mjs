@@ -25,6 +25,12 @@ export default {
     mal: 'Otra seed de UltraTex. Si la espalda copia el pecho, activá "Pintar la espalda con la vista de Qwen" en Ajustes > Malla.',
     readme: '2-malla-crisol-malla',
   },
+  luz: {
+    hace: 'UltraTex pinta en la textura la luz de sus vistas (arriba más claro, reflejos en la tela) y el render le suma la suya: la ropa se ve lustrada. Esto la saca de la textura del modelo ya pintado, sin volver a pintarlo: la cara queda igual. Los repintados nuevos ya salen así; es para los de antes.',
+    mirar: 'Después de rehacer Rig y animaciones, Hoja de sprites e Isométrico: que la ropa se vea mate y los colores sigan iguales.',
+    mal: 'Si no te gusta, "Volver a la textura con luz" deja el modelo como estaba.',
+    readme: '2-malla-crisol-malla',
+  },
   guia: {
     hace: 'Renderiza la malla de frente y de costado con una grilla y dibuja dónde quedaron las articulaciones (hombros, codos, caderas, rodillas...). Es solo para revisar: no cambia nada.',
     mirar: 'Que cada articulación caiga en su lugar del cuerpo, de frente y de costado. Verde: huesos que deforman; naranja: controles; amarillo: cabezas de hueso.',

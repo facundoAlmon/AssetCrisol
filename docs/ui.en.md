@@ -225,6 +225,7 @@ says what to look at and what to try:
 | The image has something you did not ask for in every seed (a garment, a material) | Image | It comes from the style: Settings > *Style prompt* |
 | The back copies the chest | Views, Mesh | Delete the bad view and redo Views; for the mesh, *Paint the back with the Qwen view* |
 | Smudged face or odd eyes | Mesh | Another *UltraTex seed*; with TRELLIS.2, try Pixal3D + UltraTex |
+| Clothes look polished, like vinyl | Animation, Review | On a model repainted with UltraTex before the version that removes the painted light: *Remove painted light* (below the steps; it doesn't repaint, the face doesn't change) and redo *Rig and animations*, *Sprite sheet* and *Isometric*. *Back to the texture with light* undoes it |
 | Holes or missing pieces | Mesh | Another mesh seed (as a candidate, to compare) |
 | Knees bending backwards, arms twisting | Guide | The joints: check them in the guide and move them by hand |
 | Elbows squashing like putty | Close-up review | README > [When weights fail](../README.en.md#when-weights-fail) |
