@@ -727,6 +727,12 @@ se hornean a UV nuevas → `modelo.glb`. La malla del motor queda en `modelo_mot
 - `costados: true`: lo mismo con `vista_left/right.png` (→ `ultratex_costados.png`). Si una vista mira al lado
   contrario se espeja sola (compara el calce de la silueta). Apagado por defecto: trae los brillos del render de
   Qwen; probarlo por personaje.
+- `sacar_luz` (prendido por defecto): UltraTex pinta en la textura la luz de sus vistas (arriba más claro, reflejos en
+  la tela) y Blender le suma la suya: la ropa se ve lustrada. Después de cada repintado, `luz_pintada.py` (Blender,
+  ~30 s) estima el sombreado según hacia dónde mira cada parte de la superficie y lo saca, y baja los reflejos a
+  `tope` (1.12) veces el tono de su zona. `{"fuerza": 1.0, "reflejos": 1.0, "tope": 1.12}` para ajustarlo; `false` lo
+  apaga. Además, los assets con `ultratex` se renderizan con `render.rugosidad_ultratex` del estilo (0.95: mate) en
+  vez de `rugosidad`; `render.rugosidad` del asset lo pisa y `moderno_juguete` lo deja en `null` (el plástico brilla).
 
 Mientras corre `ultratex`, `modelo.glb` es la malla del motor: no sacar conclusiones de una `guia` hecha en ese
 momento.
@@ -1048,7 +1054,7 @@ Las claves más usadas: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla
 | `malla.caras / resolucion / textura_px / seed` | calidad del motor (ver paso 2) |
 | `malla.vistas` | (`pixal3d`) `true` = modelo de 4 vistas con espalda y costados de Qwen |
 | `malla.seed_estructura` | (`pixal3d`, opcional) seed de la estructura gruesa |
-| `malla.ultratex` | `true` o `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda"}`; `"seeds": [1, 2, 3]` = candidatos de cara (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = qué parte del alto entra en la foto) y `"elegida"`: la de la persona (sin elegir, la primera). Con `malla.candidatos` se usa una sola seed |
+| `malla.ultratex` | `true` o `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = candidatos de cara (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = qué parte del alto entra en la foto) y `"elegida"`: la de la persona (sin elegir, la primera). Con `malla.candidatos` se usa una sola seed |
 | `malla.fondo` | (opcional) modelo de rembg: `u2net` o `birefnet-general` |
 | `malla.alfa_min` | (opcional) alfa mínimo de la imagen para TRELLIS.2 |
 | `malla.margen` | (opcional) margen del recorte para TRELLIS.2 (1.1) |
@@ -1123,6 +1129,7 @@ un personaje y un objeto de prueba para ver que combinen antes de producir el re
 | `prompt.extra` | luz y fondo de la imagen (mantener el fondo liso claro) | paso 1 |
 | `render.luz_principal` / `luz_relleno` | `energia`, `elevacion_grados`, `azimut_grados`, `color` | Blender |
 | `render.ambiente`, `render.rugosidad` | color del ambiente, brillo de los materiales | Blender |
+| `render.rugosidad_ultratex` | rugosidad de los assets repintados con UltraTex (0.95; `null` = la de `rugosidad`) | Blender |
 | `render.metal`, `render.entorno` | (opcionales) Metallic y ambiente en degradé `[[altura 0-1, gris], ...]`: el metal refleja el entorno, y una franja clara en el horizonte hace los brillos | Blender |
 | `render.metal_gris`, `render.rugosidad_metal` | (opcionales) `[sat_metal, sat_no_metal]`: metal solo en lo gris/blanco de la textura (armadura metálica sobre piel) | Blender |
 | `render.oscuro_brillante` | (opcional) `{valor, saturacion, rugosidad}`: lo oscuro y sin color con otra rugosidad (cuero, plástico negro) | Blender |
@@ -1401,7 +1408,7 @@ las de un `TileMapLayer` isométrico; el personaje de 1.85 mide ≈145 px). Para
 | La espalda repite lo del pecho | UltraTex o Qwen copiaron el frente → `malla.ultratex.espalda: true` y revisar `vista_back.png` |
 | La cara sale cachetona, con ojos y boca como manchas | en una imagen de cuerpo entero con proporciones reales la cara ocupa ~50 px → Pixal3D + UltraTex la resuelven mejor que TRELLIS.2 |
 | Personaje sin referencia sale raro | con `referencia: null` y un `imagen.prompt` a mano, no empezar con "Transform this...": usar `imagen.descripcion` |
-| La ropa sale lustrada como vinilo | estilo `moderno_juguete` en una persona → `moderno` (mismo prompt) y rehacer `blender` → `sprites` → `iso`; la imagen no hace falta regenerarla |
+| La ropa sale lustrada como vinilo | estilo `moderno_juguete` en una persona → `moderno` (mismo prompt) y rehacer `blender` → `sprites` → `iso`; la imagen no hace falta regenerarla. Con un UltraTex sin `sacar_luz` (assets viejos): rehacer `ultratex` (saca la luz pintada, `sacar_luz`) |
 
 </details>
 

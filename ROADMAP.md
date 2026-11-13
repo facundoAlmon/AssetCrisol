@@ -228,7 +228,9 @@ Resultado (2026-11-05):
 - [x] UltraTex con las vistas de costado (`malla.ultratex.costados`, opcional).
 - [x] Recorte con margen antes de TRELLIS.2 (`malla.margen`, opcional).
 - [x] Imagen sin referencia con Z-Image Turbo (segundos, Apache-2.0) + Qwen para limpiarla.
-- [ ] Kimodo: decidir si `correr` pasa a recomendado; candidatos para respirar, herido, rodar y lanzar.
+- [ ] Kimodo: decidir si `correr` pasa a recomendado. Candidatos de respirar, herido, rodar y lanzar hechos (2026-11-13):
+      elegidos `rodar_s1_1`, `lanzar_s1_0` y `herido_s1_2` (biblioteca de datos_dir, sin recomendar); respirar queda
+      procedural (los clips casi no se mueven). Falta decidir si pasan a la biblioteca del repo.
 - [ ] Kimodo, traducción: muñeca de los golpes, cierre de brazos en torsos anchos, adaptación a chibis.
 - [ ] Articulaciones de muñecos/juguetes (DWPose no los detecta): vistas de Qwen o Make-It-Animatable v2.
 - [ ] Separar la seed de estructura y la de forma también en TRELLIS.2.
@@ -240,8 +242,10 @@ Resultado (2026-11-05):
       para atrás al agacharse).
 - [x] Candidatos de UltraTex: la cara (ojos estrábicos, delineado) cambia mucho con `malla.ultratex.seed`; generar 2-3 seeds
       y armar una hoja de caras de cerca para elegir, como los candidatos de malla.
-- [ ] Brillos pintados: UltraTex hornea en la textura las luces de sus vistas (ropa que parece lustrada); probar a
-      sacarlas (delighting) o compensar con la rugosidad.
+- [x] Brillos pintados: UltraTex hornea en la textura las luces de sus vistas (ropa que parece lustrada). Se sacan de
+      la textura (`malla.ultratex.sacar_luz`: sombreado según la normal + reflejos recortados) y el render va mate
+      (`render.rugosidad_ultratex` 0.95). Probado en Cris (2026-11-13); descartado sacar las luces de la imagen con Qwen
+      antes de UltraTex (saca poco y cambia la cara). Quedan rayas claras donde UltraTex junta dos vistas.
 - [ ] Ropa: capas que se atraviesan a los costados (remera bajo un chaleco), la boca de un pantalón ancho al levantar la
       pierna y placas rígidas que se cruzan en golpes (robots).
 - [x] Animación nueva: saludar (mano en alto, de frente), procedural, al final de la hoja. Clip de Kimodo elegido

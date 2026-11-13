@@ -9,7 +9,7 @@
 # inventa (copiaba lo del pecho); una primera pasada da las 6 vistas, la de atrás se reemplaza por la de Qwen encajada
 # en la silueta y una segunda pasada (denoise parcial) las repinta coherentes -> ultratex_espalda.png para mirarla.
 # Con `costados` (vista_left/right.png de Qwen), ídem con las cámaras 1 y 3 (ver COSTADOS) -> ultratex_costados.png.
-import glob, json, os, shutil, subprocess, sys
+import glob, json, os, shutil, struct, subprocess, sys
 from PIL import Image, ImageChops, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '1_imagen'))
@@ -146,15 +146,58 @@ def armar_inicio(cfg, vistas, normales, reemplazos, reso):
     return out, pegadas
 
 
+def reemplazar_color_base(glb, png):
+    """Cambia en el GLB la imagen del color base (la del primer material) por `png`; el resto (malla, UV, otros
+    buffers) queda igual. Rearma el bloque binario con cada bufferView en su lugar, alineado a 4."""
+    with open(glb, 'rb') as f:
+        datos = f.read()
+    largo_json = struct.unpack_from('<I', datos, 12)[0]
+    gltf = json.loads(datos[20:20 + largo_json])
+    binario = datos[20 + largo_json + 8:]
+    textura = gltf['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
+    imagen = gltf['images'][gltf['textures'][textura]['source']]
+    with open(png, 'rb') as f:
+        nueva = f.read()
+    partes, desde = [], 0
+    for i, bv in enumerate(gltf['bufferViews']):
+        trozo = nueva if i == imagen['bufferView'] else \
+            binario[bv.get('byteOffset', 0):bv.get('byteOffset', 0) + bv['byteLength']]
+        bv['byteOffset'], bv['byteLength'] = desde, len(trozo)
+        relleno = b'\0' * (-len(trozo) % 4)
+        partes += [trozo, relleno]
+        desde += len(trozo) + len(relleno)
+    imagen['mimeType'] = 'image/png'
+    binario = b''.join(partes)
+    gltf['buffers'][0]['byteLength'] = len(binario)
+    js = json.dumps(gltf, separators=(',', ':')).encode()
+    js += b' ' * (-len(js) % 4)
+    cuerpo = struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(binario), 0x004E4942) + binario
+    with open(glb, 'wb') as f:
+        f.write(struct.pack('<III', 0x46546C67, 2, 12 + len(cuerpo)) + cuerpo)
+
+
+def sacar_luz(cfg, glb, op):
+    """La luz que UltraTex pinta en la textura (sombreado, reflejos), fuera: luz_pintada.py en Blender -> la imagen
+    nueva en el mismo GLB. op: {} (valores por defecto) o {fuerza, reflejos, tope, zonas}."""
+    png = os.path.splitext(glb)[0] + '_color.png'
+    print('[ultratex] sacando la luz pintada de la textura (Blender, ~30 s)...', flush=True)
+    subprocess.run([cfg['blender'], '-b', '--factory-startup', '-P',
+                    os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luz_pintada.py'), '--',
+                    glb, png, json.dumps(op or {})], check=True, stdout=sys.stderr)
+    reemplazar_color_base(glb, png)
+    os.remove(png)
+
+
 def _imagenes(cfg, salidas, nodo):
     base = os.path.join(cfg['comfyui_dir'], 'output')
     return [Image.open(os.path.join(base, im['subfolder'], im['filename'])) for im in salidas[nodo]['images']]
 
 
 def retexturizar(cfg, nombre, malla, imagen, salida, seed=1, reso=1024, tex_px=4096, giro=0.0, espalda=None,
-                 denoise_espalda=0.6, costados=None):
+                 denoise_espalda=0.6, costados=None, luz=None):
     """espalda: vista_back.png de Qwen; costados: {'left': vista_left.png, 'right': vista_right.png} de Qwen. Con
-    alguna, primera pasada sin hornear, esas vistas reemplazan a las inventadas y la segunda pasada parte de ahí."""
+    alguna, primera pasada sin hornear, esas vistas reemplazan a las inventadas y la segunda pasada parte de ahí.
+    luz: opciones de `sacar_luz` (None o False: la textura queda con la luz que pintó UltraTex)."""
     out = os.path.dirname(salida)
     generar_imagen.asegurar_servidor(cfg, out)
     entrada = f'{nombre}_ultratex.png'
@@ -197,6 +240,8 @@ def retexturizar(cfg, nombre, malla, imagen, salida, seed=1, reso=1024, tex_px=4
         shutil.copy(os.path.join(base, im['subfolder'], im['filename']), os.path.join(out, 'ultratex_vistas_2.png'))
     glb = max(glob.glob(os.path.join(base, 'UltraTex', prefijo + '_*.glb')), key=os.path.getmtime)
     generar_malla_pixal3d.solo_color_base(glb, salida)
+    if luz is not None and luz is not False:
+        sacar_luz(cfg, salida, luz if isinstance(luz, dict) else {})
 
 
 if __name__ == '__main__':

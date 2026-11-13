@@ -34,6 +34,7 @@
       0.32
     ],
     "rugosidad": 0.35,
+    "rugosidad_ultratex": null,
     "oclusion": {
       "distancia": 0.08,
       "fuerza": 0.75

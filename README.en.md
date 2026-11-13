@@ -741,6 +741,13 @@ from it). It is the best texture for humanoids on top of the 4-view Pixal3D shap
 - `costados: true` (sides): the same with `vista_left/right.png` (→ `ultratex_costados.png`). If a view faces the
   wrong way it is mirrored automatically (it compares how the silhouette fits). Off by default: it brings in the
   highlights of Qwen's render; try it per character.
+- `sacar_luz` (remove the light; on by default): UltraTex paints the light of its views into the texture (brighter on
+  top, highlights on the fabric) and Blender adds its own on top: clothes look polished. After each repaint,
+  `luz_pintada.py` (Blender, ~30 s) estimates the shading from which way each part of the surface faces and removes
+  it, and brings highlights down to `tope` (1.12) times the tone of their area. `{"fuerza": 1.0, "reflejos": 1.0,
+  "tope": 1.12}` to tune it; `false` turns it off. Also, assets with `ultratex` render with the style's
+  `render.rugosidad_ultratex` (0.95: matte) instead of `rugosidad`; the asset's `render.rugosidad` overrides it and
+  `moderno_juguete` sets it to `null` (plastic shines).
 
 While `ultratex` runs, `modelo.glb` is the engine's mesh: don't draw conclusions from a `guia` made at that moment.
 
@@ -1057,7 +1064,7 @@ The most used keys: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla.mot
 | `malla.caras / resolucion / textura_px / seed` | engine quality (see step 2) |
 | `malla.vistas` | (`pixal3d`) `true` = 4-view model with Qwen's back and sides |
 | `malla.seed_estructura` | (`pixal3d`, optional) seed for the coarse structure |
-| `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
+| `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
 | `malla.fondo` | (optional) rembg model: `u2net` or `birefnet-general` |
 | `malla.alfa_min` | (optional) minimum image alpha for TRELLIS.2 |
 | `malla.margen` | (optional) crop margin for TRELLIS.2 (1.1) |
@@ -1132,6 +1139,7 @@ config and generate a test character and prop to check they match before produci
 | `prompt.extra` | light and background of the image (keep the plain light background) | step 1 |
 | `render.luz_principal` / `luz_relleno` | `energia`, `elevacion_grados`, `azimut_grados`, `color` | Blender |
 | `render.ambiente`, `render.rugosidad` | ambient color, material shininess | Blender |
+| `render.rugosidad_ultratex` | roughness of assets repainted with UltraTex (0.95; `null` = use `rugosidad`) | Blender |
 | `render.metal`, `render.entorno` | (optional) Metallic and a gradient environment `[[height 0-1, gray], ...]`: metal reflects the environment, and a light band on the horizon makes the highlights | Blender |
 | `render.metal_gris`, `render.rugosidad_metal` | (optional) `[sat_metal, sat_non_metal]`: metal only on the gray/white parts of the texture (metal armor over skin) | Blender |
 | `render.oscuro_brillante` | (optional) `{valor, saturacion, rugosidad}`: dark, colorless areas with a different roughness (leather, black plastic) | Blender |
@@ -1412,7 +1420,7 @@ isometric `TileMapLayer`; the 1.85 character is ≈145 px tall). To attach thing
 | The back repeats the chest | UltraTex or Qwen copied the front → `malla.ultratex.espalda: true` and check `vista_back.png` |
 | The face comes out chubby, with eyes and mouth as blobs | in a full-body image with real proportions the face is ~50 px → Pixal3D + UltraTex handle it better than TRELLIS.2 |
 | A character without a reference comes out odd | with `referencia: null` and a hand-written `imagen.prompt`, don't start with "Transform this...": use `imagen.descripcion` |
-| Clothes come out glossy like vinyl | `moderno_juguete` style on a person → `moderno` (same prompt) and redo `blender` → `sprites` → `iso`; no need to regenerate the image |
+| Clothes come out glossy like vinyl | `moderno_juguete` style on a person → `moderno` (same prompt) and redo `blender` → `sprites` → `iso`; no need to regenerate the image. With an UltraTex without `sacar_luz` (older assets): redo `ultratex` (removes the painted light, `sacar_luz`) |
 
 </details>
 

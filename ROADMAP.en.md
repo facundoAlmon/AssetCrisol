@@ -236,7 +236,9 @@ Result (2026-11-05):
 - [x] UltraTex with the side views (`malla.ultratex.costados`, optional).
 - [x] Crop with margin before TRELLIS.2 (`malla.margen`, optional).
 - [x] Image without reference with Z-Image Turbo (seconds, Apache-2.0) + Qwen to clean it up.
-- [ ] Kimodo: decide whether `correr` becomes recommended; candidates for breathe, hurt, roll and throw.
+- [ ] Kimodo: decide whether `correr` becomes recommended. Candidates for breathe, hurt, roll and throw done
+      (2026-11-13): picked `rodar_s1_1`, `lanzar_s1_0` and `herido_s1_2` (datos_dir library, not recommended); breathe
+      stays procedural (the clips barely move). Still to decide whether they go into the repo library.
 - [ ] Kimodo, translation: wrist on punches, arms closing on wide torsos, adapting to chibis.
 - [ ] Joints for dolls/toys (DWPose doesn't detect them): Qwen views or Make-It-Animatable v2.
 - [ ] Separate the structure seed from the shape seed in TRELLIS.2 too.
@@ -248,8 +250,11 @@ Result (2026-11-05):
       crouching).
 - [x] UltraTex candidates: the face (cross-eyes, eyeliner) changes a lot with `malla.ultratex.seed`; generate 2-3
       seeds and build a sheet of close-up faces to choose from, like the mesh candidates.
-- [ ] Painted highlights: UltraTex bakes the lights of its views into the texture (clothes that look polished); try
-      removing them (delighting) or compensating with roughness.
+- [x] Painted highlights: UltraTex bakes the lights of its views into the texture (clothes that look polished). They
+      are removed from the texture (`malla.ultratex.sacar_luz`: shading by surface normal + clipped highlights) and the
+      render is matte (`render.rugosidad_ultratex` 0.95). Tested on Cris (2026-11-13); removing the light from the
+      image with Qwen before UltraTex was ruled out (it removes little and changes the face). Light streaks remain
+      where UltraTex joins two views.
 - [ ] Clothes: layers that clip through each other at the sides (a T-shirt under a vest), the opening of wide trousers
       when lifting the leg and rigid plates that cross each other in punches (robots).
 - [x] New animation: wave (hand up, facing front), procedural, at the end of the sheet. Kimodo clip chosen

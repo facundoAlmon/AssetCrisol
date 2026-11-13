@@ -140,6 +140,10 @@ def cargar(nombre):
                 pj = json.load(f)
             pj['_dir'], pj['_objeto'], pj['_escenario'] = pdir, carpeta == 'objetos', carpeta == 'escenarios'
             est = pj['_estilo'] = cargar_estilo(pj.get('estilo') or CFG.get('estilo', 'animacion3d'))
+            ut = (pj.get('malla') or {}).get('ultratex')
+            if ut and est['render'].get('rugosidad_ultratex') is not None:
+                # repintado con UltraTex: la luz ya viene en la textura, el render no le suma su reflejo
+                est['render']['rugosidad'] = est['render']['rugosidad_ultratex']
             if pj.get('render'):   # retoques del render solo para este personaje u objeto (metal, rugosidad...)
                 est['render'] = _fusionar(est['render'], pj['render'])
             if pj.get('prompt'):   # partes del prompt del estilo solo para este asset ("" la saca; null hereda)
@@ -660,8 +664,9 @@ def alinear_pixal3d(pj):
 def retexturizar_ultratex(pdir, pj, nombre):
     """Pinta de nuevo la malla del motor (modelo_motor.glb) con UltraTex: limpia (soldada, sin interior) ->
     6 vistas con FLUX.2 Klein -> modelo.glb. malla.ultratex: true o {"seed", "resolucion", "giro", "espalda",
-    "costados", "denoise_espalda"} (giro: segunda pasada con las cámaras giradas, para los costados; espalda: la de atrás sale de
-    trabajo/imagen/vista_back.png de Qwen en vez de inventarla; costados: ídem vista_left/right.png)."""
+    "costados", "denoise_espalda", "sacar_luz"} (giro: segunda pasada con las cámaras giradas, para los costados; espalda: la de atrás sale de
+    trabajo/imagen/vista_back.png de Qwen en vez de inventarla; costados: ídem vista_left/right.png; sacar_luz: la luz
+    que UltraTex pinta en la textura, fuera — `luz_pintada.py`; false la deja)."""
     import retexturizar_ultratex as ut
     out = os.path.join(pdir, 'trabajo', 'malla')
     motor, modelo = os.path.join(out, 'modelo_motor.glb'), os.path.join(out, 'modelo.glb')
@@ -689,11 +694,11 @@ def retexturizar_ultratex(pdir, pj, nombre):
         caras_ultratex(pdir, pj, nombre, seeds, lambda s, glb: ut.retexturizar(
             CFG, nombre, os.path.join(out, 'limpia.glb'), os.path.join(out, 'sin_fondo.png'), glb, s,
             op.get('resolucion', 1024), pj['malla'].get('textura_px', 4096), op.get('giro', 0), espalda,
-            op.get('denoise_espalda', 0.6), costados))
+            op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {})))
     else:
         ut.retexturizar(CFG, nombre, os.path.join(out, 'limpia.glb'), os.path.join(out, 'sin_fondo.png'), modelo,
                         seeds[0], op.get('resolucion', 1024), pj['malla'].get('textura_px', 4096),
-                        op.get('giro', 0), espalda, op.get('denoise_espalda', 0.6), costados)
+                        op.get('giro', 0), espalda, op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {}))
     if espalda:
         print('[ultratex] mirar trabajo/malla/ultratex_espalda.png (inventada | la de Qwen encajada)')
     if costados:

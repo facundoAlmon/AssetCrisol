@@ -11,7 +11,8 @@
     "luz_principal": {"energia": 4.0, "elevacion_grados": 40, "azimut_grados": -30, "color": [1.0, 1.0, 1.0]},
     "luz_relleno": {"energia": 1.0, "elevacion_grados": 20, "azimut_grados": 150, "color": [1.0, 1.0, 1.0]},
     "ambiente": [0.33, 0.35, 0.36],
-    "rugosidad": 0.65
+    "rugosidad": 0.65,
+    "rugosidad_ultratex": 0.95
   },
   "posproceso": {
     "saturacion": 1.0,
