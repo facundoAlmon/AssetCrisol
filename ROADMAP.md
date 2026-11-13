@@ -245,7 +245,10 @@ Resultado (2026-11-05):
 - [x] Brillos pintados: UltraTex hornea en la textura las luces de sus vistas (ropa que parece lustrada). Se sacan de
       la textura (`malla.ultratex.sacar_luz`: sombreado según la normal + reflejos recortados) y el render va mate
       (`render.rugosidad_ultratex` 0.95). Probado en Cris (2026-11-13); descartado sacar las luces de la imagen con Qwen
-      antes de UltraTex (saca poco y cambia la cara). Quedan rayas claras donde UltraTex junta dos vistas.
+      antes de UltraTex (saca poco y cambia la cara). Para modelos ya pintados: `crisol luz` (también en la UI y el MCP).
+- [ ] Rayas claras en la ropa donde UltraTex junta dos vistas con luces distintas (muslos de Cris al saludar y en el
+      golpe): `sacar_luz` no las agarra (quedan en su propia zona de color). Probar zonas por tono sin luminancia o
+      igualar las vistas antes de hornear.
 - [ ] Ropa: capas que se atraviesan a los costados (remera bajo un chaleco), la boca de un pantalón ancho al levantar la
       pierna y placas rígidas que se cruzan en golpes (robots).
 - [x] Animación nueva: saludar (mano en alto, de frente), procedural, al final de la hoja. Clip de Kimodo elegido

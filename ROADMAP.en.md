@@ -253,8 +253,11 @@ Result (2026-11-05):
 - [x] Painted highlights: UltraTex bakes the lights of its views into the texture (clothes that look polished). They
       are removed from the texture (`malla.ultratex.sacar_luz`: shading by surface normal + clipped highlights) and the
       render is matte (`render.rugosidad_ultratex` 0.95). Tested on Cris (2026-11-13); removing the light from the
-      image with Qwen before UltraTex was ruled out (it removes little and changes the face). Light streaks remain
-      where UltraTex joins two views.
+      image with Qwen before UltraTex was ruled out (it removes little and changes the face). For models already
+      painted: `crisol luz` (also in the UI and the MCP).
+- [ ] Light streaks on clothes where UltraTex joins two views with different lighting (Cris's thighs when waving and
+      punching): `sacar_luz` doesn't catch them (they end up in their own color area). Try areas by hue without
+      luminance, or evening out the views before baking.
 - [ ] Clothes: layers that clip through each other at the sides (a T-shirt under a vest), the opening of wide trousers
       when lifting the leg and rigid plates that cross each other in punches (robots).
 - [x] New animation: wave (hand up, facing front), procedural, at the end of the sheet. Kimodo clip chosen
