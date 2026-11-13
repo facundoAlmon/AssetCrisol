@@ -37,6 +37,7 @@ crisol deshacer <n> --paso <p> [--ver]              # borra lo que generó un pa
 crisol renombrar <n> --nuevo <m>                    # carpeta, godot/ y .blend; lo instalado en un juego no cambia
 crisol borrar <n> [--ver]; crisol papelera [--restaurar id] [--vaciar [ids]]   # <datos_dir>/.papelera/
 crisol comparar <n>                                 # trabajo/candidatos.png de malla.candidatos
+crisol luz <n> [--restaurar]                        # saca la luz pintada de modelo.glb sin repintar (con_luz/ = respaldo)
 crisol <nuevo --escenario|texturas|tema> <n>
 crisol rehacer <n1,n2,...|todos>                    # blender..revisar en lote
 crisol metodo <n> [anim=kimodo|procedural ...]

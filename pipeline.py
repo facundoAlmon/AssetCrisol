@@ -18,6 +18,8 @@ Los personajes, objetos y escenarios viven en `datos_dir` de la config (por defe
                                     con malla.candidatos: uno por candidato -> trabajo/candidatos.png (comparar)
   comparar <n>                      rehace trabajo/candidatos.png (una fila por candidato de malla, cámara iso)
   ultratex <n>                      vuelve a pintar la malla del motor con UltraTex (ComfyUI, FLUX.2 Klein)
+  luz      <n> [--restaurar]        saca la luz pintada de la textura de modelo.glb (y de los candidatos de cara)
+                                    sin volver a pintarlo (Blender, ~30 s c/u); el original queda en con_luz/
   guia     <n>                      renders con grilla + articulaciones para revisarlas
   articulaciones <n>                (humanoides) estima modelo.articulaciones con DWPose sobre los renders de guia
                                     (ComfyUI) y rehace guia.png para revisarlas; las anteriores quedan en
@@ -772,7 +774,51 @@ def paso_ultratex(nombre):
     reservar_gpu('ultratex')
     liberar_vram_comfyui()
     borrar_caras_ultratex(os.path.join(pdir, 'trabajo', 'malla'))   # pintar de nuevo: todas las seeds
+    shutil.rmtree(os.path.join(pdir, 'trabajo', 'malla', 'con_luz'), ignore_errors=True)   # respaldos de `luz`: viejos
     retexturizar_ultratex(pdir, pj, nombre)
+
+
+def paso_luz(nombre, restaurar=False):
+    """Saca la luz pintada (`sacar_luz`) de la textura de un modelo ya hecho, sin volver a pintarlo: modelo.glb y
+    los candidatos de cara ultratex_s<seed>.glb que no la tengan sacada. El original de cada uno queda en
+    trabajo/malla/con_luz/; restaurar=True los devuelve."""
+    import retexturizar_ultratex as ut
+    pdir, pj = cargar(nombre)
+    out = os.path.join(pdir, 'trabajo', 'malla')
+    respaldo = os.path.join(out, 'con_luz')
+    if restaurar:
+        if not os.path.isdir(respaldo):
+            salida.salir(salida.USO, f'[luz] {nombre}: no hay nada para restaurar (trabajo/malla/con_luz/)')
+        for f in sorted(os.listdir(respaldo)):
+            shutil.move(os.path.join(respaldo, f), os.path.join(out, f))
+            print(f'[luz] {f}: vuelve el de antes, con la luz pintada')
+        os.rmdir(respaldo)
+        print(f'[luz] rehacer blender, sprites, iso y anclas de {nombre}')
+        return
+    glbs = [os.path.join(out, 'modelo.glb')] + sorted(glob.glob(os.path.join(out, 'ultratex_s*.glb')))
+    glbs = [g for g in glbs if os.path.exists(g)]
+    if not glbs:
+        salida.falta_paso('[luz] falta trabajo/malla/modelo.glb: correr antes `malla`')
+    op = (pj['malla'].get('ultratex') or {}) if isinstance(pj['malla'].get('ultratex'), dict) else {}
+    op = op.get('sacar_luz', {})
+    if op is False or op is None:
+        op = {}
+        print('[luz] malla.ultratex.sacar_luz está en false (no se saca al repintar); acá se saca igual porque se pidió')
+    if not pj['malla'].get('ultratex'):
+        print('[luz] aviso: este modelo no está repintado con UltraTex; la limpieza está pensada para esa textura')
+    hechos = 0
+    for g in glbs:
+        if ut.luz_sacada(g) is not None:
+            print(f'[luz] {os.path.basename(g)}: ya tiene la luz sacada')
+            continue
+        os.makedirs(respaldo, exist_ok=True)
+        if not os.path.exists(os.path.join(respaldo, os.path.basename(g))):
+            shutil.copy2(g, respaldo)
+        ut.sacar_luz(CFG, g, op)
+        hechos += 1
+    if hechos:
+        print(f'[luz] listo ({hechos} modelo(s); los originales en trabajo/malla/con_luz/, `crisol luz {nombre} '
+              f'--restaurar` los devuelve). Rehacer blender, sprites, iso y anclas de {nombre}')
 
 
 def blender(modo, pdir, pj):
@@ -1191,7 +1237,7 @@ def paso_godot(nombre, instalar=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('paso', choices=['nuevo', 'imagen', 'corregir', 'vistas', 'revisar', 'rehacer', 'malla', 'ultratex', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato',
+    ap.add_argument('paso', choices=['nuevo', 'imagen', 'corregir', 'vistas', 'revisar', 'rehacer', 'malla', 'ultratex', 'luz', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato',
                                      'iso', 'anclas', 'godot', 'todo', 'comparar', 'texturas', 'tema', 'metodo', 'movimiento', 'clip', 'estado',
                                      'deshacer', 'renombrar', 'borrar', 'papelera'])
     ap.add_argument('personaje', nargs='?', help='personaje, objeto o escenario (en `movimiento`, la animación)')
@@ -1217,7 +1263,9 @@ def main():
     ap.add_argument('--ver', action='store_true', help='paso deshacer: solo listar lo que borraría')
     ap.add_argument('--nuevo', help='paso renombrar: el nombre nuevo')
     ap.add_argument('--pedido', help='paso corregir: qué cambiar (en inglés)')
-    ap.add_argument('--restaurar', metavar='ID', help='paso papelera: <carpeta>/<n>_<fecha> (de `crisol papelera`)')
+    ap.add_argument('--restaurar', metavar='ID', nargs='?', const='',
+                    help='paso papelera: <carpeta>/<n>_<fecha> (de `crisol papelera`); paso luz: sin ID, vuelven los '
+                         'modelos con la luz pintada')
     ap.add_argument('--vaciar', nargs='?', const='', metavar='IDS', help='paso papelera: borrar para siempre (todo o esos ids)')
     ap.add_argument('--borrar', metavar='CANDIDATO', help='paso movimiento: <anim>_s<seed>[_<i>] (candidatos a borrar)')
     ap.add_argument('--instalar', metavar='PROYECTO_GODOT', help='copiar el resultado a este proyecto Godot')
@@ -1350,6 +1398,8 @@ def ejecutar(a):
         paso_comparar(a.personaje)
     elif a.paso == 'ultratex':
         paso_ultratex(a.personaje)
+    elif a.paso == 'luz':
+        paso_luz(a.personaje, a.restaurar is not None)
     elif a.paso == 'guia':
         paso_guia(a.personaje)
     elif a.paso == 'articulaciones':

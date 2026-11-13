@@ -11,8 +11,9 @@ the format of `personaje.json` or of the sheets (noted here).
 - UltraTex painted highlights: after each repaint the light it painted is removed from the texture (shading from
   above and highlights on the fabric; `malla.ultratex.sacar_luz`, on by default, `false` turns it off) and assets with
   `ultratex` render matte (the style's `render.rugosidad_ultratex`, 0.95; `moderno_juguete` keeps its shine). Clothes
-  no longer look polished. Existing assets get the new roughness when `blender` is redone; the texture, when
-  `ultratex` is redone.
+  no longer look polished. Existing assets get the new roughness when `blender` is redone; the texture, with
+  `crisol luz <n>` (removes the light from `modelo.glb` and the face candidates without repainting; `--restaurar`
+  undoes it).
 - The landing and the gallery show quadrupeds in their own card (the gray cat from the `cuadrupedo` recipe,
   `gato_acciones.gif` from `vitrina.py`).
 - New props: the template's `pixal3d` candidate runs at 1024 instead of 1536 (14-44 % less Pixal3D time, similar

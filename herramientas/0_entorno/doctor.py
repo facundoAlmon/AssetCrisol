@@ -293,7 +293,7 @@ PASOS = [
     ('malla (Pixal3D)', [['comfyui', 'pixal3d_nodos', 'modelos_pixal3d', 'blender']], 'nodos y modelos de Pixal3D'),
     ('ultratex', [['comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']], 'ComfyUI-UltraTex + FLUX.2 Klein'),
     ('articulaciones', [['comfyui', 'nodo_dwpose', 'blender']], 'comfyui_controlnet_aux (DWPose)'),
-    ('guia, blender, retrato, iso, anclas, revisar, comparar, rehacer', [['blender', 'pillow']], 'Blender 5.1'),
+    ('guia, blender, retrato, iso, anclas, revisar, comparar, rehacer, luz', [['blender', 'pillow']], 'Blender 5.1'),
     ('sprites, godot', [['pillow']], 'Pillow'),
     ('godot --instalar', [['godot']], 'Godot 4.x'),
     ('texturas (sdxl)', [['comfyui', 'modelos_sdxl']], 'DreamShaper XL Turbo'),
@@ -357,7 +357,7 @@ def main(ruta_config, args):
 # claro (qué falta y cómo arreglarlo) en vez de un traceback a mitad de camino.
 def _necesita(paso, pj, cfg):
     """Capacidades (R.tiene) que necesita `paso` para este asset."""
-    if paso in ('guia', 'blender', 'retrato', 'iso', 'anclas', 'revisar', 'comparar', 'rehacer'):
+    if paso in ('guia', 'blender', 'retrato', 'iso', 'anclas', 'revisar', 'comparar', 'rehacer', 'luz'):
         return {'blender'}
     if paso == 'articulaciones':
         return {'comfyui', 'nodo_dwpose', 'blender'}

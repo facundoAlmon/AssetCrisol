@@ -529,6 +529,7 @@ La plantilla ya trae estos valores; acá está qué mirar y qué tocar si sale m
 crisol <nuevo|imagen|vistas|malla|ultratex|guia|articulaciones|blender|sprites|retrato|iso|anclas|revisar|godot|todo> <n>
 crisol nuevo <n> [--receta r] [--descripcion "..."] [--referencia img]   # o --objeto | --vehiculo | --escenario
 crisol comparar <n>                    # rehace trabajo/candidatos.png de malla.candidatos
+crisol luz <n> [--restaurar]           # saca la luz pintada de modelo.glb sin repintar (assets viejos con UltraTex)
 crisol rehacer <n1,n2,...|todos>       # blender..revisar en lote
 crisol metodo <n> [anim=kimodo|procedural ...]
 crisol movimiento <anim> --prompt "..." [--duracion s] [--seed n] [--muestras k]
@@ -733,6 +734,9 @@ se hornean a UV nuevas → `modelo.glb`. La malla del motor queda en `modelo_mot
   `tope` (1.12) veces el tono de su zona. `{"fuerza": 1.0, "reflejos": 1.0, "tope": 1.12}` para ajustarlo; `false` lo
   apaga. Además, los assets con `ultratex` se renderizan con `render.rugosidad_ultratex` del estilo (0.95: mate) en
   vez de `rugosidad`; `render.rugosidad` del asset lo pisa y `moderno_juguete` lo deja en `null` (el plástico brilla).
+  En un modelo ya pintado sin esto (assets viejos), `crisol luz <n>` saca la luz de `modelo.glb` y de los candidatos de
+  cara sin volver a pintar (la cara no cambia); los originales quedan en `trabajo/malla/con_luz/` y
+  `crisol luz <n> --restaurar` los devuelve. Después, rehacer `blender` → `sprites` → `iso` → `anclas`.
 
 Mientras corre `ultratex`, `modelo.glb` es la malla del motor: no sacar conclusiones de una `guia` hecha en ese
 momento.
@@ -1408,7 +1412,7 @@ las de un `TileMapLayer` isométrico; el personaje de 1.85 mide ≈145 px). Para
 | La espalda repite lo del pecho | UltraTex o Qwen copiaron el frente → `malla.ultratex.espalda: true` y revisar `vista_back.png` |
 | La cara sale cachetona, con ojos y boca como manchas | en una imagen de cuerpo entero con proporciones reales la cara ocupa ~50 px → Pixal3D + UltraTex la resuelven mejor que TRELLIS.2 |
 | Personaje sin referencia sale raro | con `referencia: null` y un `imagen.prompt` a mano, no empezar con "Transform this...": usar `imagen.descripcion` |
-| La ropa sale lustrada como vinilo | estilo `moderno_juguete` en una persona → `moderno` (mismo prompt) y rehacer `blender` → `sprites` → `iso`; la imagen no hace falta regenerarla. Con un UltraTex sin `sacar_luz` (assets viejos): rehacer `ultratex` (saca la luz pintada, `sacar_luz`) |
+| La ropa sale lustrada como vinilo | estilo `moderno_juguete` en una persona → `moderno` (mismo prompt) y rehacer `blender` → `sprites` → `iso`; la imagen no hace falta regenerarla. Con un UltraTex sin `sacar_luz` (assets viejos): `crisol luz <n>` (saca la luz pintada sin repintar) y rehacer `blender` → `sprites` → `iso` |
 
 </details>
 

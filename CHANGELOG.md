@@ -11,8 +11,8 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 - Brillos pintados de UltraTex: después de cada repintado se saca de la textura la luz que pintó (sombreado de arriba
   y reflejos en la tela; `malla.ultratex.sacar_luz`, prendido por defecto, `false` lo apaga) y los assets con
   `ultratex` se renderizan mates (`render.rugosidad_ultratex` del estilo, 0.95; `moderno_juguete` conserva su brillo).
-  La ropa ya no se ve lustrada. Los assets existentes toman la rugosidad nueva al rehacer `blender`; la textura, al
-  rehacer `ultratex`.
+  La ropa ya no se ve lustrada. Los assets existentes toman la rugosidad nueva al rehacer `blender`; la textura, con
+  `crisol luz <n>` (saca la luz de `modelo.glb` y de los candidatos de cara sin repintar; `--restaurar` vuelve atrás).
 - La landing y la galería muestran los cuadrúpedos en su propia tarjeta (el gato gris de la receta `cuadrupedo`, `gato_acciones.gif` de `vitrina.py`).
 - Objetos nuevos: el candidato `pixal3d` de la plantilla va a 1024 en vez de 1536 (14-44 % menos de Pixal3D,
   calidad pareja en tres objetos). Los objetos existentes conservan su json.

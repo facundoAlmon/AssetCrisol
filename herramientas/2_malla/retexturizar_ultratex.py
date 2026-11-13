@@ -146,14 +146,25 @@ def armar_inicio(cfg, vistas, normales, reemplazos, reso):
     return out, pegadas
 
 
-def reemplazar_color_base(glb, png):
-    """Cambia en el GLB la imagen del color base (la del primer material) por `png`; el resto (malla, UV, otros
-    buffers) queda igual. Rearma el bloque binario con cada bufferView en su lugar, alineado a 4."""
+def _leer_glb(glb):
     with open(glb, 'rb') as f:
         datos = f.read()
     largo_json = struct.unpack_from('<I', datos, 12)[0]
-    gltf = json.loads(datos[20:20 + largo_json])
-    binario = datos[20 + largo_json + 8:]
+    return json.loads(datos[20:20 + largo_json]), datos[20 + largo_json + 8:]
+
+
+def luz_sacada(glb):
+    """Las opciones con que `sacar_luz` limpió este GLB (asset.extras.crisol_luz), o None si tiene la luz pintada."""
+    return _leer_glb(glb)[0].get('asset', {}).get('extras', {}).get('crisol_luz')
+
+
+def reemplazar_color_base(glb, png, marca=None):
+    """Cambia en el GLB la imagen del color base (la del primer material) por `png`; el resto (malla, UV, otros
+    buffers) queda igual. Rearma el bloque binario con cada bufferView en su lugar, alineado a 4. `marca` queda en
+    asset.extras.crisol_luz (para no limpiar dos veces el mismo GLB)."""
+    gltf, binario = _leer_glb(glb)
+    if marca is not None:
+        gltf.setdefault('asset', {}).setdefault('extras', {})['crisol_luz'] = marca
     textura = gltf['materials'][0]['pbrMetallicRoughness']['baseColorTexture']['index']
     imagen = gltf['images'][gltf['textures'][textura]['source']]
     with open(png, 'rb') as f:
@@ -180,11 +191,11 @@ def sacar_luz(cfg, glb, op):
     """La luz que UltraTex pinta en la textura (sombreado, reflejos), fuera: luz_pintada.py en Blender -> la imagen
     nueva en el mismo GLB. op: {} (valores por defecto) o {fuerza, reflejos, tope, zonas}."""
     png = os.path.splitext(glb)[0] + '_color.png'
-    print('[ultratex] sacando la luz pintada de la textura (Blender, ~30 s)...', flush=True)
+    print(f'[luz] {os.path.basename(glb)}: sacando la luz pintada de la textura (Blender, ~30 s)...', flush=True)
     subprocess.run([cfg['blender'], '-b', '--factory-startup', '-P',
                     os.path.join(os.path.dirname(os.path.abspath(__file__)), 'luz_pintada.py'), '--',
                     glb, png, json.dumps(op or {})], check=True, stdout=sys.stderr)
-    reemplazar_color_base(glb, png)
+    reemplazar_color_base(glb, png, op or {})
     os.remove(png)
 
 

@@ -541,6 +541,7 @@ The template already has these values; this is what to look at and what to chang
 crisol <nuevo|imagen|vistas|malla|ultratex|guia|articulaciones|blender|sprites|retrato|iso|anclas|revisar|godot|todo> <n>
 crisol nuevo <n> [--receta r] [--descripcion "..."] [--referencia img]   # or --objeto | --vehiculo | --escenario
 crisol comparar <n>                    # rebuilds trabajo/candidatos.png from malla.candidatos
+crisol luz <n> [--restaurar]           # removes the painted light from modelo.glb without repainting (older UltraTex assets)
 crisol rehacer <n1,n2,...|todos>       # blender..revisar in batch
 crisol metodo <n> [anim=kimodo|procedural ...]
 crisol movimiento <anim> --prompt "..." [--duracion s] [--seed n] [--muestras k]
@@ -748,6 +749,9 @@ from it). It is the best texture for humanoids on top of the 4-view Pixal3D shap
   "tope": 1.12}` to tune it; `false` turns it off. Also, assets with `ultratex` render with the style's
   `render.rugosidad_ultratex` (0.95: matte) instead of `rugosidad`; the asset's `render.rugosidad` overrides it and
   `moderno_juguete` sets it to `null` (plastic shines).
+  On a model already painted without it (older assets), `crisol luz <n>` removes the light from `modelo.glb` and the
+  face candidates without repainting (the face doesn't change); the originals stay in `trabajo/malla/con_luz/` and
+  `crisol luz <n> --restaurar` brings them back. Then redo `blender` → `sprites` → `iso` → `anclas`.
 
 While `ultratex` runs, `modelo.glb` is the engine's mesh: don't draw conclusions from a `guia` made at that moment.
 
@@ -1420,7 +1424,7 @@ isometric `TileMapLayer`; the 1.85 character is ≈145 px tall). To attach thing
 | The back repeats the chest | UltraTex or Qwen copied the front → `malla.ultratex.espalda: true` and check `vista_back.png` |
 | The face comes out chubby, with eyes and mouth as blobs | in a full-body image with real proportions the face is ~50 px → Pixal3D + UltraTex handle it better than TRELLIS.2 |
 | A character without a reference comes out odd | with `referencia: null` and a hand-written `imagen.prompt`, don't start with "Transform this...": use `imagen.descripcion` |
-| Clothes come out glossy like vinyl | `moderno_juguete` style on a person → `moderno` (same prompt) and redo `blender` → `sprites` → `iso`; no need to regenerate the image. With an UltraTex without `sacar_luz` (older assets): redo `ultratex` (removes the painted light, `sacar_luz`) |
+| Clothes come out glossy like vinyl | `moderno_juguete` style on a person → `moderno` (same prompt) and redo `blender` → `sprites` → `iso`; no need to regenerate the image. With an UltraTex without `sacar_luz` (older assets): `crisol luz <n>` (removes the painted light without repainting) and redo `blender` → `sprites` → `iso` |
 
 </details>
 
