@@ -268,6 +268,41 @@ Result (2026-11-05):
 - [ ] Doubtful options: `modelo.simetria` and `render.oscuro_brillante` (tested without a clear use): document or
       remove.
 
+## New models to evaluate (PixelArtistry repos, 2026-12-08)
+None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's mesh (geometry only, 8-12 M faces at
+1536) and UltraTex repaints it as today. They would fit as an optional `malla.refinar` sub-step (`motor`,
+`resolucion`) between the engine and `ultratex`, with welding + Decimate before Blender.
+- [ ] Update ComfyUI to the latest version (Hi3D needs ≥ 0.42; it was on 0.35): `instalar.sh`'s `COMFYUI_COMMIT`,
+      `doctor` and the Docker image.
+- [ ] Full test of the generator after updating ComfyUI: `imagen` (Z-Image and Qwen Edit), `corregir`, `vistas`,
+      `malla` with Pixal3D and with TRELLIS.2, `ultratex` (with faces), `articulaciones`, `blender` → `godot`,
+      `texturas`/`tema` and `tests/humo.py`, on temporary data. Fix whatever breaks.
+- [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, pure Python nodes; int8 weights ~4.3 GB + DINOv2 + CLIP; Hi3D Open
+      License: commercial use allowed, outputs are free): try it on existing TRELLIS.2 `modelo_motor.glb` files (a
+      humanoid, a quadruped, a plant), with and without the two Remesh passes, at 1024 and 1536. Check whether the
+      inner layers and loose pieces go away (`sacar_interior`, `cortar_puentes`), whether arms fuse with the body
+      where they touch, and whether it invents detail that changes the face. Then: Decimate + UltraTex + `blender` and
+      `revision.png`.
+- [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
+      are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
+      extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
+      faces too much.
+- [ ] **VecShape** (DreamTechAI) as a third engine: a single closed mesh in ~90 s and 4.8 GB. Check the license first:
+      the original code includes FlashVDM parts (Tencent) that exclude the EU, the UK and South Korea.
+- [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, pure Python; tested only on Windows) for the
+      streaks between views: `bake_quality = Quality` (takes the pixels of the best camera, with the front as anchor)
+      and `refine_denoise` (repaints the views from a shared texture, ~+5 min). Try it on Cris (thighs when waving and
+      punching).
+- [ ] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): the 4 views in one 4096×1024 image and a prompt that
+      describes a true side view (exactly 90°, one eye visible, far arm hidden, camera orbiting a static character).
+      Try that wording with Qwen Edit for the views that copy the chest or come out mirrored. Qwen Image 2.1 has a
+      research license: not as a default model.
+- [ ] Separate head (PixelArtistry-Split-Character): crop the head, isolate it with Qwen Edit, generate it with
+      TRELLIS.2 (not Pixal3D: it changes the camera per part) and replace it on the body. For small faces and
+      portraits; fitting it is the hard part.
+- Discarded from those repos: WTiVo, LODTailor and Bake Forger (Windows binaries, see Discarded), RGBMoCap (Windows,
+  research licenses), the RunPod cloud and the agent with a paid plan.
+
 ## Ideas for later
 - Animation from a video with MoCapAnything V2 (any skeleton, MIT): tested on 2026-11-04 with a quadruped and a
   humanoid; it runs locally (~10 GB of GPU) but copies the kind of motion and not the motion itself (worse than the

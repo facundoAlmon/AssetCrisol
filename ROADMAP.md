@@ -258,6 +258,41 @@ Resultado (2026-11-05):
 - [ ] Manos: siempre abiertas (el rig no tiene dedos); evaluar un puño por forma o huesos de dedos simples.
 - [ ] Opciones dudosas: `modelo.simetria` y `render.oscuro_brillante` (probadas sin uso claro): documentar o sacar.
 
+## Modelos nuevos a evaluar (repos de PixelArtistry, 2026-12-08)
+Ninguno genera desde cero: Hi3D y Direct3D-V3 refinan la malla del motor (sale solo geometría, 8-12 M caras a 1536)
+y UltraTex la repinta como hoy. Encajarían como sub-paso opcional `malla.refinar` (`motor`, `resolucion`) entre el
+motor y `ultratex`, con soldar + Decimate antes de Blender.
+- [ ] Actualizar ComfyUI a la última versión (Hi3D pide ≥ 0.42; estaba en 0.35): `COMFYUI_COMMIT` de `instalar.sh`,
+      `doctor` y la imagen Docker.
+- [ ] Prueba completa del generador después de actualizar ComfyUI: `imagen` (Z-Image y Qwen Edit), `corregir`,
+      `vistas`, `malla` con Pixal3D y con TRELLIS.2, `ultratex` (con caras), `articulaciones`, `blender` → `godot`,
+      `texturas`/`tema` y `tests/humo.py`, con datos temporales. Arreglar lo que se rompa.
+- [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, nodos Python puros; pesos int8 ~4,3 GB + DINOv2 + CLIP; Hi3D Open
+      License: comercial permitido, salidas libres): probar sobre `modelo_motor.glb` de TRELLIS.2 ya hechos (un
+      humanoide, un cuadrúpedo, una planta), con y sin las dos pasadas de Remesh, a 1024 y 1536. Mirar si se van
+      las capas internas y las piezas sueltas (`sacar_interior`, `cortar_puentes`), si los brazos se funden con el
+      cuerpo donde se tocan y si inventa detalle que cambia la cara. Después: Decimate + UltraTex + `blender` y
+      `revision.png`.
+- [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
+      son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
+      extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).
+      Solo si Hi3D cambia demasiado las caras.
+- [ ] **VecShape** (DreamTechAI) como tercer motor: una sola malla cerrada en ~90 s y 4,8 GB. Revisar antes la
+      licencia: el código original incluye partes de FlashVDM (Tencent) que excluyen UE, Reino Unido y Corea del Sur.
+- [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, Python puro; probado solo en Windows) para
+      las rayas entre vistas: `bake_quality = Quality` (toma los píxeles de la mejor cámara, el frente de ancla) y
+      `refine_denoise` (repinta las vistas desde una textura compartida, ~+5 min). Probar en Cris (muslos al saludar
+      y en el golpe).
+- [ ] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): las 4 vistas en una imagen de 4096×1024 y un prompt
+      que describe el costado real (90° exactos, un ojo visible, brazo lejano oculto, cámara que gira alrededor de
+      un personaje quieto). Probar esa redacción con Qwen Edit para las vistas que copian el pecho o salen espejadas.
+      Qwen Image 2.1 tiene licencia de investigación: no como modelo por defecto.
+- [ ] Cabeza aparte (PixelArtistry-Split-Character): recortar la cabeza, aislarla con Qwen Edit, generarla con
+      TRELLIS.2 (no Pixal3D: cambia la cámara por parte) y reemplazarla en el cuerpo. Para caras chicas y retratos;
+      el encaje es lo difícil.
+- Descartado de esos repos: WTiVo, LODTailor y Bake Forger (binarios Windows, ver Descartado), RGBMoCap (Windows,
+  licencias de investigación), la nube de RunPod y el agente con plan pago.
+
 ## Ideas para después
 - Animación desde un video con MoCapAnything V2 (cualquier esqueleto, MIT): probado el 2026-11-04 con un cuadrúpedo y un
   humanoide; anda local (~10 GB de GPU) pero copia el tipo de movimiento y no el movimiento (peor que la caminata
