@@ -8,6 +8,8 @@ the format of `personaje.json` or of the sheets (noted here).
 ## [Unreleased]
 
 ### Changed
+- `instalar.sh` installs ComfyUI v0.47.5 (was v0.35). An existing install doesn't update itself:
+  `git -C <comfyui_dir> pull` + `pip install -r requirements.txt` in its venv (tested with every step).
 - UltraTex painted highlights: after each repaint the light it painted is removed from the texture (shading from
   above and highlights on the fabric; `malla.ultratex.sacar_luz`, on by default, `false` turns it off) and assets with
   `ultratex` render matte (the style's `render.rugosidad_ultratex`, 0.95; `moderno_juguete` keeps its shine). Clothes

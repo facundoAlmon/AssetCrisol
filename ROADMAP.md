@@ -262,11 +262,12 @@ Resultado (2026-11-05):
 Ninguno genera desde cero: Hi3D y Direct3D-V3 refinan la malla del motor (sale solo geometría, 8-12 M caras a 1536)
 y UltraTex la repinta como hoy. Encajarían como sub-paso opcional `malla.refinar` (`motor`, `resolucion`) entre el
 motor y `ultratex`, con soldar + Decimate antes de Blender.
-- [ ] Actualizar ComfyUI a la última versión (Hi3D pide ≥ 0.42; estaba en 0.35): `COMFYUI_COMMIT` de `instalar.sh`,
-      `doctor` y la imagen Docker.
-- [ ] Prueba completa del generador después de actualizar ComfyUI: `imagen` (Z-Image y Qwen Edit), `corregir`,
-      `vistas`, `malla` con Pixal3D y con TRELLIS.2, `ultratex` (con caras), `articulaciones`, `blender` → `godot`,
-      `texturas`/`tema` y `tests/humo.py`, con datos temporales. Arreglar lo que se rompa.
+- [x] Actualizar ComfyUI a la última versión (Hi3D pide ≥ 0.42; estaba en 0.35): v0.47.5 en `COMFYUI_COMMIT` de
+      `instalar.sh` (2026-12-08). Falta rehacer la imagen Docker (al publicar la próxima versión).
+- [x] Prueba completa del generador después de actualizar ComfyUI (2026-12-08, datos temporales con los ejemplos):
+      `imagen` (Qwen Edit en Cris, Z-Image en la caja), `corregir`, `vistas`, `malla` con Pixal3D y con TRELLIS.2
+      (con los candidatos `ultratex` y `pixal3d`), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema`
+      y `tests/humo.py`: todo anda, sin cambios de código. Sin probar: la hoja de caras de UltraTex (varias seeds).
 - [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, nodos Python puros; pesos int8 ~4,3 GB + DINOv2 + CLIP; Hi3D Open
       License: comercial permitido, salidas libres): probar sobre `modelo_motor.glb` de TRELLIS.2 ya hechos (un
       humanoide, un cuadrúpedo, una planta), con y sin las dos pasadas de Remesh, a 1024 y 1536. Mirar si se van

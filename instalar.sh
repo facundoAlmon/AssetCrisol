@@ -18,7 +18,7 @@ CONFIG=${ASSETCRISOL_CONFIG:-$RAIZ/config.json}
 
 # --- versiones fijadas (las de la placa de referencia, RTX 4080 Super, 2026-10) --------------------------------
 COMFYUI_REPO=https://github.com/comfyanonymous/ComfyUI.git
-COMFYUI_COMMIT=6338e4bd428247a4a8843496aa98fb7f2a9d3632      # v0.35.0+10: trae los nodos nativos de Pixal3D
+COMFYUI_COMMIT=fb5f03bf629f7e359afcaa609d041de790beb2c1      # v0.47.5 (Hi3D pide ≥ 0.42; Pixal3D nativo desde 0.35)
 COMFYUI_PY=3.12
 TORCH_COMFY="torch==2.14.0 torchvision==0.29.0 torchaudio==2.11.0"
 # nodo -> "repo commit nivel": nivel completo, o flux2 (solo con --flux2)

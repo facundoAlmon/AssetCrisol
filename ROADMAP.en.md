@@ -272,11 +272,12 @@ Result (2026-11-05):
 None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's mesh (geometry only, 8-12 M faces at
 1536) and UltraTex repaints it as today. They would fit as an optional `malla.refinar` sub-step (`motor`,
 `resolucion`) between the engine and `ultratex`, with welding + Decimate before Blender.
-- [ ] Update ComfyUI to the latest version (Hi3D needs ≥ 0.42; it was on 0.35): `instalar.sh`'s `COMFYUI_COMMIT`,
-      `doctor` and the Docker image.
-- [ ] Full test of the generator after updating ComfyUI: `imagen` (Z-Image and Qwen Edit), `corregir`, `vistas`,
-      `malla` with Pixal3D and with TRELLIS.2, `ultratex` (with faces), `articulaciones`, `blender` → `godot`,
-      `texturas`/`tema` and `tests/humo.py`, on temporary data. Fix whatever breaks.
+- [x] Update ComfyUI to the latest version (Hi3D needs ≥ 0.42; it was on 0.35): v0.47.5 in `instalar.sh`'s
+      `COMFYUI_COMMIT` (2026-12-08). The Docker image still has to be rebuilt (when the next version is published).
+- [x] Full test of the generator after updating ComfyUI (2026-12-08, temporary data with the examples): `imagen` (Qwen
+      Edit on Cris, Z-Image on the crate), `corregir`, `vistas`, `malla` with Pixal3D and with TRELLIS.2 (with the
+      `ultratex` and `pixal3d` candidates), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema` and
+      `tests/humo.py`: everything works, no code changes. Not tested: UltraTex's face sheet (several seeds).
 - [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, pure Python nodes; int8 weights ~4.3 GB + DINOv2 + CLIP; Hi3D Open
       License: commercial use allowed, outputs are free): try it on existing TRELLIS.2 `modelo_motor.glb` files (a
       humanoid, a quadruped, a plant), with and without the two Remesh passes, at 1024 and 1536. Check whether the

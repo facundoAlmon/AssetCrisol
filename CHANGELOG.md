@@ -8,6 +8,8 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 ## [Sin publicar]
 
 ### Cambiado
+- `instalar.sh` instala ComfyUI v0.47.5 (antes v0.35). Una instalación existente no se actualiza sola:
+  `git -C <comfyui_dir> pull` + `pip install -r requirements.txt` en su venv (probado con todos los pasos).
 - Brillos pintados de UltraTex: después de cada repintado se saca de la textura la luz que pintó (sombreado de arriba
   y reflejos en la tela; `malla.ultratex.sacar_luz`, prendido por defecto, `false` lo apaga) y los assets con
   `ultratex` se renderizan mates (`render.rugosidad_ultratex` del estilo, 0.95; `moderno_juguete` conserva su brillo).
