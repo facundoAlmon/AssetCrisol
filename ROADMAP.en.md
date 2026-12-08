@@ -298,6 +298,10 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       layers, pieces), not so much the sprite. Still to decide whether it goes in as an option (`malla.refinar`) and
       with which defaults; tests in `Utilidades/pruebas_hi3d/` (outside the repo). It went in as an optional step (2026-12-08):
       `malla.refinar` / `crisol refinar`, chain up to 1536, 100 thousand faces, `pesos_estanca` 0.01.
+- [ ] Hi3D, still to test: `malla` from scratch with `refinar` (not only `crisol refinar` on an existing one),
+      `malla.candidatos` with `refinar` (and a refined or unrefined `desde`), `diezmar.py` with `validate()` in a full
+      refinement, `tests/humo.py`, the int8 checkpoint (`hi3d_v1_int8`, ~4.3 GB: faster, as good?) and a prop.
+      Rebuild the Docker image with the new node and weights when publishing.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the

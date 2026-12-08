@@ -288,6 +288,10 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       (capas internas, piezas), no tanto el sprite. Falta decidir si entra como opción (`malla.refinar`) y con qué
       valores por defecto; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo). Entró como paso opcional
       (2026-12-08): `malla.refinar` / `crisol refinar`, cadena hasta 1536, 100 mil caras, `pesos_estanca` 0.01.
+- [ ] Hi3D, lo que falta probar: `malla` desde cero con `refinar` (no solo `crisol refinar` sobre una ya hecha),
+      `malla.candidatos` con `refinar` (y un `desde` refinado o no), `diezmar.py` con `validate()` en un refinado
+      completo, `tests/humo.py`, el checkpoint int8 (`hi3d_v1_int8`, ~4,3 GB: más rápido, ¿igual de bueno?) y un objeto.
+      Rehacer la imagen Docker con el nodo y los pesos nuevos al publicar.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).
