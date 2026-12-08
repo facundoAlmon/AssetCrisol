@@ -136,11 +136,13 @@ def estado(nombre: str | None = None) -> list:
 
 @app.tool()
 def correr(nombre: str, paso: str, esperar_s: int = 50, restaurar: bool = False) -> list:
-    """Corre un paso de crisol (imagen, vistas, malla, ultratex, luz, articulaciones, guia, blender, sprites, retrato,
-    iso, anclas, revisar, godot, comparar, texturas, tema, todo) y devuelve lo que hay que mirar como imágenes. Si
+    """Corre un paso de crisol (imagen, vistas, malla, refinar, ultratex, luz, articulaciones, guia, blender, sprites,
+    retrato, iso, anclas, revisar, godot, comparar, texturas, tema, todo) y devuelve lo que hay que mirar como imágenes. Si
     tarda más que `esperar_s`, sigue en segundo plano: usar `esperar` con el id del trabajo.
     `luz` saca de la textura de un modelo ya pintado con UltraTex la luz que pintó (la ropa se ve lustrada), sin
-    repintarlo (la cara no cambia); con restaurar=True vuelve el modelo de antes. Después: blender, sprites, iso."""
+    repintarlo (la cara no cambia); con restaurar=True vuelve el modelo de antes. Después: blender, sprites, iso.
+    `refinar` (con malla.refinar y malla.ultratex en el json): Hi3D afina la forma de la malla ya hecha (menos capas
+    internas y piezas sueltas, cara más fiel) y UltraTex la repinta, ~5 min. Después: blender, sprites, iso."""
     if paso not in PASOS:
         return [f'paso desconocido: {paso} (hay: {", ".join(PASOS)})']
     if restaurar and paso != 'luz':

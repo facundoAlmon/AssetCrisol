@@ -13,8 +13,8 @@ import { EditorZonas } from './zonas.mjs'
 
 // pasos que no están en la cadena de `crisol estado` pero se pueden correr a mano
 const EXTRA = {
-  personaje: ['ultratex', 'luz', 'retrato'],
-  objeto: ['ultratex', 'luz'],
+  personaje: ['refinar', 'ultratex', 'luz', 'retrato'],
+  objeto: ['refinar', 'ultratex', 'luz'],
   vehiculo: [],
   escenario: [],
 }
@@ -102,7 +102,9 @@ function Cadena({ d, cola, doctor, cambiar }) {
   const siguiente = d.siguiente?.split(' ')[1]
   // `luz`: solo en un modelo repintado con UltraTex que todavía tiene la luz pintada
   const extra = (EXTRA[d.tipo] || []).filter(p => !(p === 'ultratex' && !d.json?.malla?.ultratex) &&
-    !(p === 'luz' && (!d.json?.malla?.ultratex || !d.luz || d.luz.sacada)))
+    !(p === 'luz' && (!d.json?.malla?.ultratex || !d.luz || d.luz.sacada)) &&
+    // `refinar` (Hi3D): con malla.refinar y UltraTex, sin candidatos (ahí va dentro de cada candidato)
+    !(p === 'refinar' && (!d.json?.malla?.refinar || !d.json?.malla?.ultratex || d.json?.malla?.candidatos)))
   if (d.json?.malla?.candidatos && !d.json.vehiculo) extra.push('comparar')   // los vehículos comparan en `blender`
   const pasos = d.pasos.filter(p => p.estado !== 'no_aplica')
   const resumen = t('asset.hechos', { h: pasos.filter(p => p.estado === 'hecho').length, n: pasos.length }) +

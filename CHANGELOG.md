@@ -25,6 +25,12 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
   `herramientas/3_blender/procedurales.py` con el rig de Cris: rehacerlo al cambiar `anim.py`).
 
 ### Agregado
+- `malla.refinar` y `crisol refinar <n>`: Hi3D (nodos Aero-Ex-ComfyUI-Hi3D, Hi3D Open License, uso comercial
+  permitido) afina la forma de la malla del motor antes de UltraTex: sale de una pieza, sin capas internas ni piezas
+  sueltas y con la cara más fiel a la imagen (~3 min, ~8 GB de VRAM). Necesita `malla.ultratex` (Hi3D no da color);
+  la malla del motor queda en `motor_sin_refinar.glb` y `crisol deshacer <n> --paso refinar` la devuelve. Con la
+  malla refinada `modelo.pesos_estanca` vale 0.01 por defecto. `instalar.sh` (nivel completo, +~11 GB), `doctor`,
+  licencias, la UI (Ajustes > Malla y el botón *Refinar la malla*) y el MCP lo conocen.
 - Pesos por zonas desde `crisol ui` (Resultado > Guía > *Pesos por zonas*): las cajas de `modelo.pesos_zonas` se
   dibujan y se arrastran sobre los renders de frente y de costado de la guía, con el hueso de cada una; al guardar
   ofrece rehacer el rig.

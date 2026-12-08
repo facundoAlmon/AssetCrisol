@@ -227,6 +227,7 @@ probar:
 | Cara manchada u ojos raros | Malla | Otra *Seed de UltraTex*; con TRELLIS.2, probar Pixal3D + UltraTex |
 | La ropa se ve lustrada, como de vinilo | Animación, Revisión | En un modelo repintado con UltraTex antes de la versión que saca la luz pintada: *Sacar la luz pintada* (abajo de los pasos; no repinta, la cara no cambia) y rehacer *Rig y animaciones*, *Hoja de sprites* e *Isométrico*. *Volver a la textura con luz* lo deshace |
 | Agujeros o piezas que faltan | Malla | Otra seed de malla (como candidato, para comparar) |
+| Manchas oscuras o la ropa que se atraviesa al animar (capas de adentro) | Malla, Revisión | Ajustes > Malla > *Refinar la forma con Hi3D* y **Refinar la malla (Hi3D)**; después rehacer *Rig y animaciones*, *Hoja de sprites* e *Isométrico* |
 | Rodillas que doblan para atrás, brazos que giran raro | Guía | Las articulaciones: revisarlas en la guía y acomodarlas a mano |
 | Codos que se aplastan "de plastilina" | Revisión de cerca | README > [Cuando los pesos fallan](../README.md#cuando-los-pesos-fallan) |
 | Al levantar el brazo, el pantalón o los dedos se estiran como astillas | Revisión (golpe, lanzar, brazos arriba) | Las manos tocaban los muslos en reposo. Guía > *Pesos por zonas*: cajas que mandan el pantalón al muslo y la mano entera a la mano (README > [Cuando los pesos fallan](../README.md#cuando-los-pesos-fallan)) |
@@ -282,7 +283,10 @@ fondo), con el pedido completo que sale. Se pueden editar o sacar solo para este
 ![Ajustes: imagen](ui/img/es/ajustes_imagen.webp)
 
 **Malla**: el motor, la seed y la resolución, y los **candidatos** para comparar (cada uno hereda lo que no cambie
-del principal). *Generar los que faltan* corre solo los nuevos.
+del principal). *Generar los que faltan* corre solo los nuevos. Con UltraTex, *Refinar la forma con Hi3D* afina la
+malla antes de pintarla: se van las capas de adentro (el cuerpo bajo la ropa) y las piezas sueltas, y la cara sigue
+mejor a la imagen (~3 min más). En una malla ya hecha, **Refinar la malla (Hi3D)** abajo de los pasos lo hace sin
+generarla de nuevo; `crisol deshacer <n> --paso refinar` devuelve la del motor.
 
 ![Ajustes: malla](ui/img/es/ajustes_malla.webp)
 

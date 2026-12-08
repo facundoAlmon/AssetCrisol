@@ -278,7 +278,7 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       Edit on Cris, Z-Image on the crate), `corregir`, `vistas`, `malla` with Pixal3D and with TRELLIS.2 (with the
       `ultratex` and `pixal3d` candidates), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema` and
       `tests/humo.py`: everything works, no code changes. Not tested: UltraTex's face sheet (several seeds).
-- [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, pure Python nodes; int8 weights ~4.3 GB + DINOv2 + CLIP; Hi3D Open
+- [x] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, pure Python nodes; int8 weights ~4.3 GB + DINOv2 + CLIP; Hi3D Open
       License: commercial use allowed, outputs are free): try it on existing TRELLIS.2 `modelo_motor.glb` files (a
       humanoid, a quadruped, a plant), with and without the two Remesh passes, at 1024 and 1536. Check whether the
       inner layers and loose pieces go away (`sacar_interior`, `cortar_puentes`), whether arms fuse with the body
@@ -296,7 +296,8 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       side) and a TRELLIS.2 kid with printed clothes, against the same UltraTex repaint without Hi3D: hair in strands
       and a more detailed face, almost the same at sprite size. Provisional conclusion: it improves the mesh (inner
       layers, pieces), not so much the sprite. Still to decide whether it goes in as an option (`malla.refinar`) and
-      with which defaults; tests in `Utilidades/pruebas_hi3d/` (outside the repo).
+      with which defaults; tests in `Utilidades/pruebas_hi3d/` (outside the repo). It went in as an optional step (2026-12-08):
+      `malla.refinar` / `crisol refinar`, chain up to 1536, 100 thousand faces, `pesos_estanca` 0.01.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the

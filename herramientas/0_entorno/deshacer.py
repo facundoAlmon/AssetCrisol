@@ -22,6 +22,7 @@ def _patrones(paso, tipo, n):
         'malla': [f'{t}/malla', f'{t}/malla_*', f'{t}/comparar', f'{t}/candidatos.png'],
         'ultratex': [f'{t}/malla/ultratex_*.png', f'{t}/malla/ultratex_s*.glb', f'{t}/malla/cara_s*.png',
                      f'{t}/malla/caras.png', f'{t}/malla/con_luz'],   # + la malla del motor de vuelta (deshacer)
+        'refinar': [f'{t}/malla/hi3d_api.json'],   # + la malla del motor sin refinar de vuelta (deshacer)
         'comparar': [f'{t}/comparar', f'{t}/candidatos.png'],
     }
     if tipo == 'personaje':
@@ -50,7 +51,7 @@ def _patrones(paso, tipo, n):
     return {'texturas': [f'{t}/texturas'], 'tema': [f'{t}/tema', 'preview.png']}.get(paso, [])
 
 
-PASOS = ('imagen', 'corregir', 'vistas', 'malla', 'ultratex', 'articulaciones', 'guia', 'blender', 'sprites', 'retrato', 'iso',
+PASOS = ('imagen', 'corregir', 'vistas', 'malla', 'refinar', 'ultratex', 'articulaciones', 'guia', 'blender', 'sprites', 'retrato', 'iso',
          'anclas', 'revisar', 'godot', 'comparar', 'texturas', 'tema')
 
 
@@ -82,6 +83,9 @@ def extra(pdir, paso):
     """Lo que el paso deshace además de borrar (para mostrarlo antes), o None."""
     if paso == 'ultratex' and os.path.exists(os.path.join(pdir, 'trabajo', 'malla', 'modelo_motor.glb')):
         return 'trabajo/malla/modelo.glb vuelve a ser la malla del motor (modelo_motor.glb), sin el repintado'
+    if paso == 'refinar' and os.path.exists(os.path.join(pdir, 'trabajo', 'malla', 'motor_sin_refinar.glb')):
+        return ('trabajo/malla/modelo.glb y modelo_motor.glb vuelven a ser la malla del motor sin refinar '
+                '(motor_sin_refinar.glb), sin el repintado: sacar malla.refinar del json y correr `ultratex`')
     if paso == 'articulaciones':
         with open(_json_del_asset(pdir)) as f:
             m = json.load(f).get('modelo', {})
@@ -99,6 +103,13 @@ def deshacer(pdir, tipo, nombre, paso):
         m = os.path.join(pdir, 'trabajo', 'malla')
         shutil.copy(os.path.join(m, 'modelo_motor.glb'), os.path.join(m, 'modelo.glb'))
         os.remove(os.path.join(m, 'modelo_motor.glb'))
+    if paso == 'refinar' and hecho:
+        m = os.path.join(pdir, 'trabajo', 'malla')
+        for f in [r for p in ('ultratex_s*.glb', 'ultratex_vistas_s*.png', 'cara_s*.png', 'caras.png')
+                  for r in glob.glob(os.path.join(m, p))]:
+            os.remove(f)   # los candidatos de cara eran de la forma refinada
+        shutil.copy(os.path.join(m, 'motor_sin_refinar.glb'), os.path.join(m, 'modelo.glb'))
+        shutil.move(os.path.join(m, 'motor_sin_refinar.glb'), os.path.join(m, 'modelo_motor.glb'))
     if paso == 'articulaciones' and hecho:
         ruta = _json_del_asset(pdir)
         with open(ruta) as f:

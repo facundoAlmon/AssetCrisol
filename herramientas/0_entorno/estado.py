@@ -115,8 +115,11 @@ def _cadena_malla(pdir, pj, decidir):
             decidir.append({'clave': 'malla.elegida', 'mirar': hoja, 'opciones': nombres,
                             'nota': f'sin elegir queda {nombres[0]}', 'aviso': {'id': 'sin_elegir', 'n': nombres[0]}})
     else:
-        pasos.append(_paso('malla', glb, ent, nota='con UltraTex' if m.get('ultratex') else None,
-                           aviso=('ultratex', {})))
+        refinada = os.path.exists(os.path.join(t, 'malla', 'motor_sin_refinar.glb'))
+        pasos.append(_paso('malla', glb, ent, nota=('refinada con Hi3D y ' if refinada else '') + 'con UltraTex'
+                           if m.get('ultratex') else None, aviso=('hi3d' if refinada else 'ultratex', {})))
+        if m.get('refinar') and m.get('ultratex') and not refinada and pasos[-1]['estado'] == 'hecho':
+            _aviso(pasos[-1], 'malla.refinar está puesto pero la malla no está refinada: correr `refinar`', 'sin_refinar')
         ut = m.get('ultratex') if isinstance(m.get('ultratex'), dict) else {}
         seeds = [str(s) for s in ut.get('seeds') or []]
         hechas = [s for s in seeds if os.path.exists(os.path.join(t, 'malla', f'ultratex_s{s}.glb'))]

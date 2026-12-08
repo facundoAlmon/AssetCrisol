@@ -25,6 +25,7 @@ TORCH_COMFY="torch==2.14.0 torchvision==0.29.0 torchaudio==2.11.0"
 declare -A NODOS=(
   [ComfyUI-UltraTex]="https://github.com/visualbruno/ComfyUI-UltraTex 8137da52ed8352305cb7825b39c36a250bf2507a completo"
   [comfyui_controlnet_aux]="https://github.com/Fannovel16/comfyui_controlnet_aux 59b1fc411ede8623b2997855b8018f0b3b6cf49f completo"
+  [Aero-Ex-ComfyUI-Hi3D]="https://github.com/Aero-Ex/Aero-Ex-ComfyUI-Hi3D d1ad696c461893e55e1069bcf956e488c80d2463 completo"
   [comfyui_ipadapter_plus]="https://github.com/cubiq/ComfyUI_IPAdapter_plus a0f451a5113cf9becb0847b92884cb10cbdec0ef completo"
   [ComfyUI-GGUF]="https://github.com/city96/ComfyUI-GGUF 6ea2651e7df66d7585f6ffee804b20e92fb38b8a flux2"
 )
@@ -74,6 +75,9 @@ completo text_encoders       qwen_3_8b_fp8mixed.safetensors                     
 completo vae                 flux2-vae.safetensors                                      hf:Comfy-Org/flux2-klein-9B               split_files/vae/flux2-vae.safetensors
 completo loras               ultratex_flux2.safetensors                                 ms:Yibo-Zhang/UltraTex                    flux2/lora/dit_lora.safetensors
 completo ultratex            ultratex_flux2_decoder.pt                                  ms:Yibo-Zhang/UltraTex                    flux2/decoder.pt
+completo checkpoints         hi3d_v1.safetensors                                        hf:Aero-Ex/ComfyUI-Hi3D                   checkpoints/hi3d_v1.safetensors
+completo clip_vision         dinov2-large.safetensors                                   hf:Aero-Ex/ComfyUI-Hi3D                   clip_vision/dinov2-large.safetensors
+completo clip_vision         clip-vit-large-patch14.safetensors                         hf:Aero-Ex/ComfyUI-Hi3D                   clip_vision/clip-vit-large-patch14.safetensors
 completo checkpoints         dreamshaperXL_v21TurboDPMSDE.safetensors                   hf:Lykon/dreamshaper-xl-v2-turbo          DreamShaperXL_Turbo_v2_1.safetensors
 completo ipadapter           ip-adapter-plus_sdxl_vit-h.safetensors                     hf:h94/IP-Adapter                         sdxl_models/ip-adapter-plus_sdxl_vit-h.safetensors
 completo clip_vision         CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors                hf:h94/IP-Adapter                         models/image_encoder/model.safetensors
@@ -95,7 +99,7 @@ NIVEL=completo; DESTINO=$HOME/assetcrisol-herramientas; FLUX2=0; KIMODO=0; PLAN=
 ayuda() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; cat <<EOF
 
 Opciones:
-  --nivel minimo|completo   completo (por defecto) suma Pixal3D, UltraTex, DWPose y escenarios (~135 GB en total;
+  --nivel minimo|completo   completo (por defecto) suma Pixal3D, UltraTex, Hi3D, DWPose y escenarios (~146 GB en total;
                             mínimo ~90 GB)
   --destino DIR             dónde van ComfyUI, TRELLIS.2, Blender y la caché de modelos (default $DESTINO)
   --flux2                   también FLUX.2 Dev (+ ComfyUI-GGUF, ~42 GB; licencia no comercial; opcional)
@@ -197,7 +201,7 @@ fi
 command -v uv >/dev/null && ok "uv $(uv --version | cut -d' ' -f2)"
 existe=$DESTINO; while [ ! -d "$existe" ]; do existe=$(dirname "$existe"); done   # con --plan puede no existir
 LIBRE=$(df -BG --output=avail "$existe" | tail -1 | tr -dc 0-9)
-NECESITA=$([ $NIVEL = completo ] && echo 135 || echo 90); [ $FLUX2 = 1 ] && NECESITA=$((NECESITA + 42))
+NECESITA=$([ $NIVEL = completo ] && echo 146 || echo 90); [ $FLUX2 = 1 ] && NECESITA=$((NECESITA + 42))
 [ $KIMODO = 1 ] && NECESITA=$((NECESITA + 20))
 if [ -d "$COMFY" ] && [ -d "$TRELLIS" ] && [ -x "$BLENDER" ]; then
   # ya instalado: lo que falte (un nodo, un modelo) se lista abajo; los ~$NECESITA GB son de una instalación nueva

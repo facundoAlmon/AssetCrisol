@@ -7,7 +7,7 @@ import json, os, shutil, subprocess, sys
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PIPELINE = os.path.join(RAIZ, 'pipeline.py')
 PY = os.environ.get('CRISOL_PYTHON', 'python3')   # el del sistema: `crisol mcp` y `crisol ui` lo pasan
-PASOS = ('imagen', 'vistas', 'malla', 'ultratex', 'luz', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato', 'iso',
+PASOS = ('imagen', 'vistas', 'malla', 'refinar', 'ultratex', 'luz', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato', 'iso',
          'anclas', 'revisar', 'godot', 'comparar', 'texturas', 'tema', 'todo')
 
 

@@ -227,6 +227,7 @@ says what to look at and what to try:
 | Smudged face or odd eyes | Mesh | Another *UltraTex seed*; with TRELLIS.2, try Pixal3D + UltraTex |
 | Clothes look polished, like vinyl | Animation, Review | On a model repainted with UltraTex before the version that removes the painted light: *Remove painted light* (below the steps; it doesn't repaint, the face doesn't change) and redo *Rig and animations*, *Sprite sheet* and *Isometric*. *Back to the texture with light* undoes it |
 | Holes or missing pieces | Mesh | Another mesh seed (as a candidate, to compare) |
+| Dark smudges or clothes poking through when animating (inner layers) | Mesh, Review | Settings > Mesh > *Refine the shape with Hi3D* and **Refine mesh (Hi3D)**; then redo *Rig and animations*, *Sprite sheet* and *Isometric* |
 | Knees bending backwards, arms twisting | Guide | The joints: check them in the guide and move them by hand |
 | Elbows squashing like putty | Close-up review | README > [When weights fail](../README.en.md#when-weights-fail) |
 | Raising the arm, the trousers or the fingers stretch like shards | Review (punch, throw, arms up) | The hands touched the thighs at rest. Guide > *Weight zones*: boxes that send the trousers to the thigh and the whole hand to the hand (README > [When weights fail](../README.en.md#when-weights-fail)) |
@@ -282,7 +283,10 @@ light and background), with the full request that comes out. They can be edited 
 ![Settings: image](ui/img/en/ajustes_imagen.webp)
 
 **Mesh**: engine, seed and resolution, and the **candidates** to compare (each inherits whatever it does not change
-from the main one). *Generate the missing ones* only runs the new ones.
+from the main one). *Generate the missing ones* only runs the new ones. With UltraTex, *Refine the shape with Hi3D*
+refines the mesh before painting it: inner layers (the body under the clothes) and loose pieces go away, and the face
+follows the image more closely (~3 more min). On a mesh that is already made, **Refine mesh (Hi3D)** below the steps
+does it without generating it again; `crisol deshacer <n> --paso refinar` brings back the engine's mesh.
 
 ![Settings: mesh](ui/img/en/ajustes_malla.webp)
 

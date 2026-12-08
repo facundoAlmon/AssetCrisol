@@ -15,7 +15,7 @@ Depende de la receta. Lo que decide es **qué modelos generaron el asset**:
 |---|---|---|
 | Imagen con referencia, vistas | Qwen Image Edit 2511 + LoRA Lightning | — |
 | Imagen sin referencia | Z-Image Turbo (`imagen.motor: "zimage"`, el valor por defecto) | FLUX.2 Dev (`imagen.motor: "flux2"`) |
-| Malla | TRELLIS.2, Pixal3D | — |
+| Malla | TRELLIS.2, Pixal3D; refinada con Hi3D (`malla.refinar`) | — |
 | Textura de la malla | la del motor (TRELLIS.2 o Pixal3D) | **UltraTex** (FLUX.2 Klein) |
 | Articulaciones | DWPose | — |
 | Animación | procedural, Kimodo | — |
@@ -52,6 +52,8 @@ referencia, la imagen de referencia es tuya o de quien la hizo: sus derechos tam
 | DINOv3 | codificador de imagen de TRELLIS.2 y Pixal3D | DINOv3 License (Meta, acceso gated) | no lo prohíbe; al distribuir el modelo o derivados pide "Built with DINOv3" y prohíbe usos militares, nucleares, de espionaje y armas |
 | Pixal3D | malla (`pixal3d`) | MIT | sí |
 | MoGe-2 | campo visual de Pixal3D | MIT | sí |
+| Hi3D (pesos y nodos Aero-Ex-ComfyUI-Hi3D) | refinar la malla (`malla.refinar`) | Hi3D Open License 1.0 | sí: las mallas que salen son libres; un producto que *integre* Hi3D (no las mallas) muestra "Powered by Hi3D 1.0" y, con más de 200 mil usuarios por mes o USD 1 M por mes, pide otra licencia |
+| DINOv2 large, CLIP ViT-L/14 | codificadores de imagen de Hi3D | Apache-2.0, MIT | sí |
 | BiRefNet | sacar el fondo (Pixal3D, `malla.fondo`) | MIT | sí |
 | rembg (U-2-Net) | sacar el fondo (TRELLIS.2) | MIT (rembg), Apache-2.0 (U-2-Net) | sí |
 | FLUX.2 Klein base 9B | UltraTex | licencia no comercial de Black Forest Labs (el Klein 4B es Apache-2.0, pero UltraTex usa el 9B) | **no** |

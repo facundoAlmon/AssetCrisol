@@ -14,7 +14,7 @@ It depends on the recipe. What matters is **which models generated the asset**:
 |---|---|---|
 | Image with a reference, views | Qwen Image Edit 2511 + Lightning LoRA | — |
 | Image without a reference | Z-Image Turbo (`imagen.motor: "zimage"`, the default) | FLUX.2 Dev (`imagen.motor: "flux2"`) |
-| Mesh | TRELLIS.2, Pixal3D | — |
+| Mesh | TRELLIS.2, Pixal3D; refined with Hi3D (`malla.refinar`) | — |
 | Mesh texture | the engine's own (TRELLIS.2 or Pixal3D) | **UltraTex** (FLUX.2 Klein) |
 | Joints | DWPose | — |
 | Animation | procedural, Kimodo | — |
@@ -51,6 +51,8 @@ reference, the reference image belongs to you or whoever made it: its rights cou
 | DINOv3 | image encoder for TRELLIS.2 and Pixal3D | DINOv3 License (Meta, gated) | not forbidden; distributing the model or derivatives requires "Built with DINOv3" and bans military, nuclear, espionage and weapons uses |
 | Pixal3D | mesh (`pixal3d`) | MIT | yes |
 | MoGe-2 | Pixal3D's field of view | MIT | yes |
+| Hi3D (weights and Aero-Ex-ComfyUI-Hi3D nodes) | mesh refinement (`malla.refinar`) | Hi3D Open License 1.0 | yes: the meshes it outputs are free; a product that *integrates* Hi3D (not its meshes) shows "Powered by Hi3D 1.0" and, above 200 thousand monthly users or USD 1 M a month, needs another license |
+| DINOv2 large, CLIP ViT-L/14 | Hi3D's image encoders | Apache-2.0, MIT | yes |
 | BiRefNet | background removal (Pixal3D, `malla.fondo`) | MIT | yes |
 | rembg (U-2-Net) | background removal (TRELLIS.2) | MIT (rembg), Apache-2.0 (U-2-Net) | yes |
 | FLUX.2 Klein base 9B | UltraTex | Black Forest Labs non-commercial license (Klein 4B is Apache-2.0, but UltraTex uses the 9B) | **no** |

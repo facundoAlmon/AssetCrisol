@@ -24,6 +24,9 @@ MODELOS = {
     'ultratex': [(DM, 'flux-2-klein-base-9b-fp8.safetensors'), (('loras',), 'ultratex_flux2.safetensors'),
                  (('ultratex',), 'ultratex_flux2_decoder.pt'), (TE, 'qwen_3_8b_fp8mixed.safetensors'),
                  (('vae',), 'flux2-vae.safetensors')],
+    'hi3d': [(('checkpoints',), 'hi3d_v1.safetensors'), (('clip_vision',), 'dinov2-large.safetensors'),
+             (('clip_vision',), 'clip-vit-large-patch14.safetensors'),
+             (('background_removal',), 'birefnet.safetensors')],
     'sdxl': [(('checkpoints',), 'dreamshaperXL_v21TurboDPMSDE.safetensors')],
     'ipadapter': [(('ipadapter',), 'ip-adapter-plus_sdxl_vit-h.safetensors'),
                   (('clip_vision',), 'CLIP-ViT-H-14-laion2B-s32B-b79K.safetensors')],
@@ -32,6 +35,7 @@ MODELOS = {
 NODOS = {
     'gguf': (('comfyui-gguf',), 'https://github.com/city96/ComfyUI-GGUF'),
     'ultratex': (('comfyui-ultratex',), 'https://github.com/visualbruno/ComfyUI-UltraTex'),
+    'hi3d': (('aero-ex-comfyui-hi3d',), 'https://github.com/Aero-Ex/Aero-Ex-ComfyUI-Hi3D'),
     'dwpose': (('comfyui_controlnet_aux',), 'https://github.com/Fannovel16/comfyui_controlnet_aux'),
     'ipadapter': (('comfyui_ipadapter_plus',), 'https://github.com/cubiq/ComfyUI_IPAdapter_plus'),
 }
@@ -292,6 +296,8 @@ PASOS = [
     ('malla (TRELLIS.2)', [['trellis2', 'blender']], 'TRELLIS.2 con sus pesos'),
     ('malla (Pixal3D)', [['comfyui', 'pixal3d_nodos', 'modelos_pixal3d', 'blender']], 'nodos y modelos de Pixal3D'),
     ('ultratex', [['comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']], 'ComfyUI-UltraTex + FLUX.2 Klein'),
+    ('refinar (Hi3D)', [['comfyui', 'nodo_hi3d', 'modelos_hi3d', 'nodo_ultratex', 'modelos_ultratex', 'blender']],
+     'Aero-Ex-ComfyUI-Hi3D + sus pesos (y UltraTex)'),
     ('articulaciones', [['comfyui', 'nodo_dwpose', 'blender']], 'comfyui_controlnet_aux (DWPose)'),
     ('guia, blender, retrato, iso, anclas, revisar, comparar, rehacer, luz', [['blender', 'pillow']], 'Blender 5.1'),
     ('sprites, godot', [['pillow']], 'Pillow'),
@@ -363,6 +369,8 @@ def _necesita(paso, pj, cfg):
         return {'comfyui', 'nodo_dwpose', 'blender'}
     if paso == 'ultratex':
         return {'comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender'}
+    if paso == 'refinar':
+        return {'comfyui', 'nodo_hi3d', 'modelos_hi3d', 'nodo_ultratex', 'modelos_ultratex', 'blender'}
     if paso in ('vistas', 'corregir'):
         return {'comfyui', 'modelos_qwen'}
     if paso == 'movimiento':
@@ -386,6 +394,8 @@ def _necesita(paso, pj, cfg):
                 nec |= {'modelos_qwen'}
             if v.get('ultratex'):
                 nec |= {'comfyui', 'nodo_ultratex', 'modelos_ultratex'}
+            if v.get('refinar'):
+                nec |= {'comfyui', 'nodo_hi3d', 'modelos_hi3d'}
         return nec
     if paso == 'texturas':
         nec = {'comfyui'}

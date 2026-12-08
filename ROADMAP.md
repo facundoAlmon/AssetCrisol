@@ -268,7 +268,7 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       `imagen` (Qwen Edit en Cris, Z-Image en la caja), `corregir`, `vistas`, `malla` con Pixal3D y con TRELLIS.2
       (con los candidatos `ultratex` y `pixal3d`), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema`
       y `tests/humo.py`: todo anda, sin cambios de código. Sin probar: la hoja de caras de UltraTex (varias seeds).
-- [ ] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, nodos Python puros; pesos int8 ~4,3 GB + DINOv2 + CLIP; Hi3D Open
+- [x] **Hi3D** (Aero-Ex/Aero-Ex-ComfyUI-Hi3D, nodos Python puros; pesos int8 ~4,3 GB + DINOv2 + CLIP; Hi3D Open
       License: comercial permitido, salidas libres): probar sobre `modelo_motor.glb` de TRELLIS.2 ya hechos (un
       humanoide, un cuadrúpedo, una planta), con y sin las dos pasadas de Remesh, a 1024 y 1536. Mirar si se van
       las capas internas y las piezas sueltas (`sacar_interior`, `cortar_puentes`), si los brazos se funden con el
@@ -286,7 +286,8 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       uno de un lado) y un chico de TRELLIS.2 con estampados, contra el mismo repintado con UltraTex sin Hi3D: pelo
       en mechones y cara con más detalle, a tamaño de sprite casi igual. Conclusión provisoria: mejora la malla
       (capas internas, piezas), no tanto el sprite. Falta decidir si entra como opción (`malla.refinar`) y con qué
-      valores por defecto; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo).
+      valores por defecto; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo). Entró como paso opcional
+      (2026-12-08): `malla.refinar` / `crisol refinar`, cadena hasta 1536, 100 mil caras, `pesos_estanca` 0.01.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).

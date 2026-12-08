@@ -9,6 +9,7 @@ MODELOS = {
     'flux2': ('FLUX.2 Dev', 'FLUX.2 [dev] Non-Commercial License', False),
     'trellis2': ('TRELLIS.2', 'MIT (+ DINOv3 License)', True),
     'pixal3d': ('Pixal3D', 'MIT (+ DINOv3 License)', True),
+    'hi3d': ('Hi3D (refinar la malla)', 'Hi3D Open License 1.0', True),
     'ultratex': ('UltraTex (FLUX.2 Klein base 9B)', 'licencia no comercial de Black Forest Labs', False),
     'dwpose': ('DWPose', 'Apache-2.0', True),
     'kimodo': ('Kimodo-SOMA-RP', 'NVIDIA Open Model License (+ Llama 3 Community License)', True),
@@ -44,6 +45,8 @@ def claves(pj, cfg):
     if m.get('vistas') or pj.get('vehiculo'):
         usados.append('qwen_edit')
     usados.append(m.get('motor', 'trellis2'))
+    if m.get('refinar'):
+        usados.append('hi3d')
     if m.get('ultratex'):
         usados.append('ultratex')
     if not pj.get('_objeto'):

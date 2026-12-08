@@ -19,6 +19,12 @@ export default {
     mal: 'The mesh seed matters a lot: try 2 or 3 before touching anything else (Settings > Mesh, as candidates). Blotchy face with TRELLIS.2: try Pixal3D + UltraTex. Odd eyes: another UltraTex seed.',
     readme: '2-mesh-crisol-malla',
   },
+  refinar: {
+    hace: 'Hi3D takes the engine mesh and the chosen image and refines the shape: one closed piece, without the inner layers (body under the clothes) or loose pieces, and a face closer to the image. It comes out without color, so UltraTex repaints it afterwards. The unrefined mesh is kept.',
+    mirar: 'The face and hands in the 3D viewer and, after redoing Rig and animations, the review: that thin parts (whiskers, antennae, fingers) are not lost.',
+    mal: 'Another seed (malla.refinar.seed in the json), or turn off "Refine the shape with Hi3D" in Settings > Mesh and, in the terminal, `crisol deshacer <n> --paso refinar`: the engine mesh comes back.',
+    readme: '2-mesh-crisol-malla',
+  },
   ultratex: {
     hace: 'Repaints the mesh texture with UltraTex looking at the chosen image (and the back and side views, if any). It does not change the shape.',
     mirar: 'The face up close (the eyes depend on the UltraTex seed) and the back.',

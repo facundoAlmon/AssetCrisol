@@ -19,6 +19,12 @@ export default {
     mal: 'La seed de la malla pesa mucho: probá 2 o 3 antes de tocar otra cosa (Ajustes > Malla, como candidatos). Cara manchada con TRELLIS.2: probá Pixal3D + UltraTex. Ojos raros: otra seed de UltraTex.',
     readme: '2-malla-crisol-malla',
   },
+  refinar: {
+    hace: 'Hi3D toma la malla del motor y la imagen elegida y afina la forma: la vuelve una sola pieza cerrada, sin las capas de adentro (cuerpo bajo la ropa) ni piezas sueltas, y con la cara más parecida a la imagen. Sale sin color, así que después UltraTex la vuelve a pintar. La malla sin refinar queda guardada.',
+    mirar: 'La cara y las manos en el visor 3D, y después de rehacer Rig y animaciones, la revisión: que no se pierdan piezas finas (bigotes, antenas, dedos).',
+    mal: 'Otra seed (malla.refinar.seed en el json) o apagar "Refinar la forma con Hi3D" en Ajustes > Malla y, en la terminal, `crisol deshacer <n> --paso refinar`: vuelve la malla del motor.',
+    readme: '2-malla-crisol-malla',
+  },
   ultratex: {
     hace: 'Vuelve a pintar la textura de la malla con UltraTex mirando la imagen elegida (y, si están, las vistas de espalda y costados). No cambia la forma.',
     mirar: 'La cara de cerca (los ojos dependen de la seed de UltraTex) y la espalda.',

@@ -18,6 +18,8 @@ Los personajes, objetos y escenarios viven en `datos_dir` de la config (por defe
                                     con malla.candidatos: uno por candidato -> trabajo/candidatos.png (comparar)
   comparar <n>                      rehace trabajo/candidatos.png (una fila por candidato de malla, cámara iso)
   ultratex <n>                      vuelve a pintar la malla del motor con UltraTex (ComfyUI, FLUX.2 Klein)
+  refinar  <n>                      (con malla.refinar) Hi3D afina la forma de la malla del motor y UltraTex la
+                                    repinta (ComfyUI, ~5 min); la malla sin refinar queda en motor_sin_refinar.glb
   luz      <n> [--restaurar]        saca la luz pintada de la textura de modelo.glb (y de los candidatos de cara)
                                     sin volver a pintarlo (Blender, ~30 s c/u); el original queda en con_luz/
   guia     <n>                      renders con grilla + articulaciones para revisarlas
@@ -154,6 +156,10 @@ def cargar(nombre):
             if pj['_escenario']:
                 return pdir, pj
             pj['tiempo_real'] = tiempo_real_efectivo(pj['tiempo_real'] if 'tiempo_real' in pj else ...)
+            if (not pj['_objeto'] and 'pesos_estanca' not in pj.setdefault('modelo', {})
+                    and os.path.exists(os.path.join(pdir, 'trabajo', 'malla', 'motor_sin_refinar.glb'))):
+                # malla de Hi3D (refinar): con el bone heat directo ningún vértice recibía peso (2026-12-08)
+                pj['modelo']['pesos_estanca'] = 0.01
             ppu, baldosa = est['escala']['px_por_unidad'], est['escala']['baldosa_px']
             iso = pj.setdefault('isometrico', {})
             if iso.get('baldosa_px') is None:
@@ -537,8 +543,14 @@ def paso_malla(nombre):
         desde = pjc['malla'].get('desde')
         if desde:
             shutil.copytree(os.path.join(t, f'malla_{desde}'), actual)
+            sin_refinar = os.path.join(actual, 'motor_sin_refinar.glb')
+            if os.path.exists(sin_refinar) and not pjc['malla'].get('refinar'):   # la base estaba refinada: esta no
+                shutil.move(sin_refinar, os.path.join(actual, 'modelo_motor.glb'))
             if os.path.exists(os.path.join(actual, 'modelo_motor.glb')):
                 shutil.copy(os.path.join(actual, 'modelo_motor.glb'), os.path.join(actual, 'modelo.glb'))
+            if pjc['malla'].get('refinar') and not os.path.exists(sin_refinar):
+                liberar_vram_comfyui()
+                refinar_malla(pdir, pjc, nombre)
             if pjc['malla'].get('ultratex'):
                 liberar_vram_comfyui()
                 retexturizar_ultratex(pdir, pjc, nombre)
@@ -641,10 +653,12 @@ def generar_malla(pdir, pj, nombre):
         codigo, _ = sello.correr(cmd, log, cwd=cwd, env=env)
         if codigo or not os.path.exists(os.path.join(out, 'modelo.glb')):
             sys.exit(f'[malla] falló, ver {log}')
-    motor = os.path.join(out, 'modelo_motor.glb')
-    if os.path.exists(motor):  # era la de la malla anterior
-        os.remove(motor)
+    for viejo in ('modelo_motor.glb', 'motor_sin_refinar.glb'):  # eran de la malla anterior
+        if os.path.exists(os.path.join(out, viejo)):
+            os.remove(os.path.join(out, viejo))
     borrar_caras_ultratex(out)   # los repintados de la malla anterior
+    if m.get('refinar'):
+        refinar_malla(pdir, pj, nombre)
     if m.get('ultratex'):
         retexturizar_ultratex(pdir, pj, nombre)
     print('[malla] listo:', os.path.join(out, 'modelo.glb'))
@@ -707,6 +721,49 @@ def retexturizar_ultratex(pdir, pj, nombre):
         print('[ultratex] mirar trabajo/malla/ultratex_costados.png (inventados | los de Qwen encajados; arriba el '
               'costado derecho)')
     print('[ultratex] mirar trabajo/malla/ultratex_vistas.png; la malla del motor quedó en modelo_motor.glb')
+
+
+def refinar_malla(pdir, pj, nombre):
+    """malla.refinar (true o {resolucion, seed, caras, pasos}): Hi3D afina la forma de la malla del motor
+    (refinar_hi3d.py, ComfyUI) -> modelo_motor.glb, sin textura: la pinta UltraTex (hace falta malla.ultratex). La
+    del motor queda en motor_sin_refinar.glb: refinar de nuevo parte de ella, no de una ya refinada."""
+    import refinar_hi3d
+    if pj.get('vehiculo'):
+        salida.salir(salida.USO, '[refinar] no está probado en vehículos (Hi3D funde las ruedas con la carrocería)')
+    if not pj['malla'].get('ultratex'):
+        salida.salir(salida.USO, '[refinar] Hi3D deja solo la forma, sin color: hace falta malla.ultratex para pintarla')
+    out = os.path.join(pdir, 'trabajo', 'malla')
+    crudo, motor, modelo = (os.path.join(out, f) for f in ('motor_sin_refinar.glb', 'modelo_motor.glb', 'modelo.glb'))
+    if not os.path.exists(crudo):
+        shutil.copy(motor if os.path.exists(motor) else modelo, crudo)
+    sin_fondo = os.path.join(out, 'sin_fondo.png')
+    if not os.path.exists(sin_fondo):
+        salida.falta_paso('[refinar] falta trabajo/malla/sin_fondo.png: correr antes `malla`')
+    liberar_vram_comfyui()
+    refinar_hi3d.refinar(CFG, nombre, crudo, sin_fondo, motor, pj['malla']['refinar'])
+    shutil.copy(motor, modelo)
+    liberar_vram_comfyui()   # UltraTex (FLUX.2 Klein) necesita la VRAM que dejó Hi3D
+    print('[refinar] listo: modelo_motor.glb es la forma de Hi3D; la del motor quedó en motor_sin_refinar.glb')
+
+
+def paso_refinar(nombre):
+    """Rehace el refinado (Hi3D) y el repintado (UltraTex) sobre la malla del motor ya generada, sin regenerarla."""
+    pdir, pj = cargar(nombre)
+    if not pj['malla'].get('refinar'):
+        salida.salir(salida.USO, f'[refinar] {nombre}: poner malla.refinar en true (o {{"resolucion": 1536, "caras": '
+                                 f'100000}}) en el json; después `malla` también lo hace')
+    if pj['malla'].get('candidatos'):
+        salida.salir(salida.USO, '[refinar] con malla.candidatos, refinar es parte de cada candidato: borrar '
+                                 'trabajo/malla_<c> y correr `malla`')
+    out = os.path.join(pdir, 'trabajo', 'malla')
+    if not os.path.exists(os.path.join(out, 'modelo.glb')):
+        salida.falta_paso('[refinar] falta trabajo/malla/modelo.glb: correr antes `malla`')
+    reservar_gpu('refinar')
+    borrar_caras_ultratex(out)
+    shutil.rmtree(os.path.join(out, 'con_luz'), ignore_errors=True)
+    refinar_malla(pdir, pj, nombre)
+    retexturizar_ultratex(pdir, pj, nombre)
+    print('[refinar] rehacer blender, sprites, iso y anclas (modelo.pesos_estanca va en 0.01 si el json no dice otra cosa)')
 
 
 def seeds_ultratex(pj):
@@ -1237,7 +1294,7 @@ def paso_godot(nombre, instalar=None):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('paso', choices=['nuevo', 'imagen', 'corregir', 'vistas', 'revisar', 'rehacer', 'malla', 'ultratex', 'luz', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato',
+    ap.add_argument('paso', choices=['nuevo', 'imagen', 'corregir', 'vistas', 'revisar', 'rehacer', 'malla', 'refinar', 'ultratex', 'luz', 'guia', 'articulaciones', 'blender', 'sprites', 'retrato',
                                      'iso', 'anclas', 'godot', 'todo', 'comparar', 'texturas', 'tema', 'metodo', 'movimiento', 'clip', 'estado',
                                      'deshacer', 'renombrar', 'borrar', 'papelera'])
     ap.add_argument('personaje', nargs='?', help='personaje, objeto o escenario (en `movimiento`, la animación)')
@@ -1398,6 +1455,8 @@ def ejecutar(a):
         paso_comparar(a.personaje)
     elif a.paso == 'ultratex':
         paso_ultratex(a.personaje)
+    elif a.paso == 'refinar':
+        paso_refinar(a.personaje)
     elif a.paso == 'luz':
         paso_luz(a.personaje, a.restaurar is not None)
     elif a.paso == 'guia':

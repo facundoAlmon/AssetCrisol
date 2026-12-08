@@ -38,6 +38,7 @@ crisol renombrar <n> --nuevo <m>                    # carpeta, godot/ y .blend; 
 crisol borrar <n> [--ver]; crisol papelera [--restaurar id] [--vaciar [ids]]   # <datos_dir>/.papelera/
 crisol comparar <n>                                 # trabajo/candidatos.png de malla.candidatos
 crisol luz <n> [--restaurar]                        # saca la luz pintada de modelo.glb sin repintar (con_luz/ = respaldo)
+crisol refinar <n>                                  # (malla.refinar) Hi3D afina la forma + UltraTex la repinta
 crisol <nuevo --escenario|texturas|tema> <n>
 crisol rehacer <n1,n2,...|todos>                    # blender..revisar en lote
 crisol metodo <n> [anim=kimodo|procedural ...]
@@ -79,7 +80,8 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
 ## Mapa del código
 
 `herramientas/` por paso. Intérprete: python3 del sistema salvo `generar_malla_trellis.py` (venv TRELLIS.2),
-`generar_movimiento.py` (venv Kimodo) y `blender_main`/`rig_lib`/`anim`/`kimodo_clip`/`vehiculo`/`luz_pintada` (Blender).
+`generar_movimiento.py` (venv Kimodo) y `blender_main`/`rig_lib`/`anim`/`kimodo_clip`/`vehiculo`/`luz_pintada`/`diezmar`
+(Blender).
 - `0_entorno/doctor.py` (`crisol doctor [--json]`): revisa config, rutas, venvs, nodos, modelos y GPU; corre antes
   de leer la config. `PASOS` (y `_necesita`, la revisión rápida antes de cada paso) dice qué necesita cada paso:
   actualizarlos al sumar un paso, modelo o nodo.
@@ -103,7 +105,9 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
 - `2_malla/`: `generar_malla_pixal3d.py` (workflow API armado en Python; modo `alinear`), `generar_malla_trellis.py`
   (venv TRELLIS.2; se relanza con `os.execv` tras un OOM), `retexturizar_ultratex.py` (`limpia.glb` + `sin_fondo.png`
   → `modelo.glb`; el del motor queda en `modelo_motor.glb`; `espalda`/`costados` con las vistas de Qwen; al final
-  `sacar_luz` → `luz_pintada.py` en Blender, y `reemplazar_color_base` cambia solo la imagen del GLB).
+  `sacar_luz` → `luz_pintada.py` en Blender, y `reemplazar_color_base` cambia solo la imagen del GLB),
+  `refinar_hi3d.py` (`malla.refinar`/`crisol refinar`, entre el motor y UltraTex: Hi3D en ComfyUI → `diezmar.py` en
+  Blender → `modelo_motor.glb`; la del motor en `motor_sin_refinar.glb`).
 - `3_blender/`: `blender_main.py` (`construir` también exporta `trabajo/animado.glb` + `animado.json` para el visor 3D
   animado de la UI, `servidor.animado`; `construir` y `objeto` terminan con `exportar_tiempo_real` → `trabajo/tiempo_real/`
   (LODs con Decimate, huesos de Mixamo, `hornear_mapas` en Cycles CPU; bloque `tiempo_real`, con el de `config.json`
@@ -214,6 +218,9 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
 - Pixal3D: mejor en caras y estampados; con 4 vistas el color es malo → UltraTex. El GLB trae normal/AO/metal: se deja
   solo el color base. `resolucion` 512 falla (usar 1024/1536); pocas `caras` → astillado; follaje no entra en 16 GB;
   autos en tres cuartos desde arriba salen astillados (TRELLIS.2 anda mejor). Cara derecha: `cabeza_arriba_grados` 0.
+- Hi3D (`malla.refinar`): sin las dos pasadas de `RemeshMesh` `solid` antes de refinar sale con parches y agujeros.
+  Su malla no recibe peso con el bone heat directo: `cargar` pone `modelo.pesos_estanca` 0.01 si existe
+  `motor_sin_refinar.glb` y el json no lo trae. Pierde piezas finas (bigotes); a tamaño de sprite cambia poco.
 - Vistas de Qwen: pueden copiar a la espalda lo del pecho o salir con el costado espejado: mirar `vista_*.png`.
 - UltraTex solo mira `sin_fondo.png`: sin `espalda` inventa la espalda copiando el pecho. **Los ojos dependen de
   la seed de UltraTex**: con `malla.ultratex.seeds` (humanoide/chibi) `malla` deja `trabajo/malla/caras.png` y la

@@ -27,6 +27,12 @@ the format of `personaje.json` or of the sheets (noted here).
   with Cris's rig: redo it when changing `anim.py`).
 
 ### Added
+- `malla.refinar` and `crisol refinar <n>`: Hi3D (Aero-Ex-ComfyUI-Hi3D nodes, Hi3D Open License, commercial use
+  allowed) refines the engine's mesh shape before UltraTex: it comes out in one piece, without inner layers or loose
+  pieces and with a face closer to the image (~3 min, ~8 GB of VRAM). It needs `malla.ultratex` (Hi3D gives no
+  color); the engine's mesh stays in `motor_sin_refinar.glb` and `crisol deshacer <n> --paso refinar` brings it back.
+  With the refined mesh `modelo.pesos_estanca` defaults to 0.01. `instalar.sh` (full level, +~11 GB), `doctor`,
+  licenses, the UI (Settings > Mesh and the *Refine mesh* button) and the MCP know about it.
 - Weight zones from `crisol ui` (Result > Guide > *Weight zones*): the `modelo.pesos_zonas` boxes are drawn and
   dragged over the guide's front and side renders, with each one's bone; when saving it offers to redo the rig.
 - UltraTex face candidates: with `malla.ultratex.seeds` (the `humanoide` and `chibi` recipes come with `[1, 2, 3]`),

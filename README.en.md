@@ -84,7 +84,7 @@ texture) are always made by a person looking at a candidates sheet.
 | OS | **Linux** (tested on Linux Mint 22.3, based on Ubuntu 24.04). Windows and macOS are untested. |
 | GPU | **NVIDIA with 16 GB of VRAM** (tested on an RTX 4080 Super, driver 580) + CUDA 12.x toolkit |
 | RAM | tested with 64 GB; 32 GB should be enough |
-| Disk | ~90 GB (minimum level) or ~135 GB (full) for tools and models, + ~0.5-1 GB per character |
+| Disk | ~90 GB (minimum level) or ~146 GB (full) for tools and models, + ~0.5-1 GB per character |
 | Software | `python3` with Pillow, **Blender 5.1**, ComfyUI with `comfy-cli`, TRELLIS.2; optional: Kimodo, **Godot 4** and `uv` (for `crisol mcp`) |
 
 <details>
@@ -108,11 +108,11 @@ texture) are always made by a person looking at a candidates sheet.
 |---|---|---|
 | Environments | ~16 | ComfyUI (~8.5) and TRELLIS.2 (~6.6) venvs, Blender (1.3) |
 | Minimum | ~69 | Qwen Image Edit + LoRA (31), Z-Image Turbo (21), TRELLIS.2 weights with DINOv3 (17) |
-| Full | +~46 | Pixal3D with MoGe and BiRefNet (15), FLUX.2 Klein for UltraTex (19), DreamShaper XL + IP-Adapter (10), DWPose and rembg (~2) |
+| Full | +~57 | Pixal3D with MoGe and BiRefNet (15), FLUX.2 Klein for UltraTex (19), Hi3D with DINOv2 and CLIP (11), DreamShaper XL + IP-Adapter (10), DWPose and rembg (~2) |
 | `--flux2` | +42 | FLUX.2 Dev Q5 + its text encoder |
 | `--kimodo` | +~19 | Kimodo: its venv, the text encoder (Llama 3 8B) and the model |
 
-Total: **~90 GB** minimum, **~135 GB** full. Installing leaves ~15 GB of packages in `<destino>/.uv-cache` (not on the
+Total: **~90 GB** minimum, **~146 GB** full. Installing leaves ~15 GB of packages in `<destino>/.uv-cache` (not on the
 system disk): remove them with `UV_CACHE_DIR=<destino>/.uv-cache uv cache clean`.
 Each character with a mesh takes ~0.5-1 GB in `datos_dir`.
 
@@ -120,10 +120,10 @@ Each character with a mesh takes ~0.5-1 GB in `datos_dir`.
 
 | step | time |
 |---|---|
-| `instalar.sh` | however long ~135 GB take to download (at 50 MB/s, ≈45 min) + ~10 min to compile TRELLIS.2 |
+| `instalar.sh` | however long ~146 GB take to download (at 50 MB/s, ≈50 min) + ~10 min to compile TRELLIS.2 |
 | `imagen` | ≈20 s per seed (Qwen Image Edit or Z-Image Turbo); FLUX.2 Dev ≈3.5 min |
 | `vistas` | ≈1 min (back and sides with Qwen) |
-| `malla` | Pixal3D ≈2 min (1 view) or ≈3 min (4 views); TRELLIS.2 ≈3 min; + UltraTex ≈1-6 min. Props with their 3 candidates: ≈10-15 min (the `pixal3d` one, at 1024, ≈1-2 min of Pixal3D depending on volume; at 1536 it took 1-8) |
+| `malla` | Pixal3D ≈2 min (1 view) or ≈3 min (4 views); TRELLIS.2 ≈3 min; + UltraTex ≈1-6 min; + Hi3D (`malla.refinar`) ≈3 min. Props with their 3 candidates: ≈10-15 min (the `pixal3d` one, at 1024, ≈1-2 min of Pixal3D depending on volume; at 1536 it took 1-8) |
 | `blender` | ≈1 min (rig, weights, all animations) |
 | `iso` / `anclas` | ≈25 s / ≈3 s |
 | `texturas` | ≈5 s per image (DreamShaper), ≈15 s (Z-Image) |
@@ -151,7 +151,7 @@ skipped, and a failed step resumes from where it stopped.
 | option | |
 |---|---|
 | `--nivel minimo` | Qwen Image Edit + Z-Image Turbo + TRELLIS.2 + Blender (~90 GB): image, mesh, animation, sprites, Godot |
-| `--nivel completo` | default: + Pixal3D, UltraTex, DWPose and scenery (~135 GB) |
+| `--nivel completo` | default: + Pixal3D, UltraTex, Hi3D, DWPose and scenery (~146 GB) |
 | `--flux2` | + FLUX.2 Dev and ComfyUI-GGUF (~42 GB, non-commercial license) |
 | `--kimodo` | + Kimodo, for new motion clips (~19 GB; runs on CPU) |
 | `--destino DIR` | where the tools and the model cache go (pick a disk with room) |
@@ -538,7 +538,7 @@ The template already has these values; this is what to look at and what to chang
 ### Commands
 
 ```bash
-crisol <nuevo|imagen|vistas|malla|ultratex|guia|articulaciones|blender|sprites|retrato|iso|anclas|revisar|godot|todo> <n>
+crisol <nuevo|imagen|vistas|malla|refinar|ultratex|guia|articulaciones|blender|sprites|retrato|iso|anclas|revisar|godot|todo> <n>
 crisol nuevo <n> [--receta r] [--descripcion "..."] [--referencia img]   # or --objeto | --vehiculo | --escenario
 crisol comparar <n>                    # rebuilds trabajo/candidatos.png from malla.candidatos
 crisol luz <n> [--restaurar]           # removes the painted light from modelo.glb without repainting (older UltraTex assets)
@@ -758,6 +758,27 @@ While `ultratex` runs, `modelo.glb` is the engine's mesh: don't draw conclusions
 </details>
 
 <details>
+<summary><b>Hi3D</b>: refining the mesh shape (optional)</summary>
+
+`"refinar": true` in `malla` (with `malla.ultratex`) or, on a mesh that is already made, `crisol refinar <n>`. Between
+the engine and UltraTex, Hi3D ([Aero-Ex-ComfyUI-Hi3D](https://github.com/Aero-Ex/Aero-Ex-ComfyUI-Hi3D) nodes in
+ComfyUI) takes the engine mesh and `sin_fondo.png` and refines the shape: two passes of solid Remesh (without them it
+comes out with patches and holes) and Hi3D's 512 → 1024 → 1536 stages. It comes out in one piece, **without the
+inner layers** (the body under the clothes, which pokes through when animating) or loose pieces, and with a face
+closer to the image; it loses thin parts (a cat's whiskers). It comes out without color and with millions of faces:
+`diezmar.py` (Blender) welds it and brings it down to `caras`, and UltraTex paints it. The engine's mesh stays in
+`trabajo/malla/motor_sin_refinar.glb` (each `refinar` starts from it; `crisol deshacer <n> --paso refinar` brings it
+back). Adds ~3 min (~8 GB of VRAM) and ~10 GB of models (`instalar.sh`'s full level). At sprite size it changes
+little: it pays off more in the real-time 3D model and where inner layers show.
+- `resolucion` (1536): the last stage (`512`, `1024` or `1536`).
+- `seed` (42), `caras` (100000), `pasos` (25).
+- With Hi3D's mesh, bone heat gives no vertex any weight: unless the json says otherwise, `modelo.pesos_estanca` is
+  0.01 (bone heat on a watertight copy).
+- Tested on Pixal3D and TRELLIS.2 humanoids and on a cat; not on vehicles (`refinar` exits with an error).
+
+</details>
+
+<details>
 <summary><b>Mesh candidates</b> (<code>malla.candidatos</code> + <code>malla.elegida</code>)</summary>
 
 Like the image seeds: the user chooses. The main one is the rest of `malla` (its name is the engine); each candidate
@@ -940,7 +961,8 @@ Diagnosis: a render colored by dominant bone, at rest and in poses (`throw`, `ar
   then redo the rig.
 - `modelo.piezas_por_distancia: true`: every piece except the largest takes weights by distance even if it has a bone
   inside (a tail in the same piece as the trousers).
-- `modelo.pesos_estanca` (voxel size, e.g. 0.008): bone heat on a watertight voxel copy.
+- `modelo.pesos_estanca` (voxel size, e.g. 0.008): bone heat on a watertight voxel copy. With a mesh refined by Hi3D
+  it is 0.01 unless the json says otherwise.
 - `modelo.girar_manos_grados`: rotates forearm and hand at rest (+ = palms towards the body) when the hands end up
   turned outwards while swinging the arms.
 - Chibis with arms fused to the side of the body have no weight fix: raising the arms drags the clothes along.
@@ -1069,6 +1091,7 @@ The most used keys: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla.mot
 | `malla.vistas` | (`pixal3d`) `true` = 4-view model with Qwen's back and sides |
 | `malla.seed_estructura` | (`pixal3d`, optional) seed for the coarse structure |
 | `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
+| `malla.refinar` | (optional, with `malla.ultratex`) `true` or `{"resolucion", "seed", "caras", "pasos"}`: Hi3D refines the shape before UltraTex (see *Hi3D*) |
 | `malla.fondo` | (optional) rembg model: `u2net` or `birefnet-general` |
 | `malla.alfa_min` | (optional) minimum image alpha for TRELLIS.2 |
 | `malla.margen` | (optional) crop margin for TRELLIS.2 (1.1) |

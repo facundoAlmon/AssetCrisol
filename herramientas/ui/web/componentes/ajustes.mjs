@@ -49,6 +49,10 @@ function campos(d, estilos, animaciones) {
     lista.push({ g: 'malla', clave: 'malla.ultratex.espalda', tipo: 'bool', etiqueta: 'aj.espalda' },
       { g: 'malla', clave: 'malla.ultratex.costados', tipo: 'bool', etiqueta: 'aj.costados' })
   }
+  // Hi3D (malla.refinar): afina la forma; sin color, así que solo con UltraTex
+  if (m.ultratex && (d.tipo === 'personaje' || d.tipo === 'objeto')) {
+    lista.push({ g: 'malla', clave: 'malla.refinar', tipo: 'bool', etiqueta: 'aj.refinar', ayuda: 'aj.refinar_ayuda' })
+  }
   lista.push({ g: 'modelo', clave: 'modelo.altura', tipo: 'numero', paso: 0.01, etiqueta: 'aj.altura' })
   // Pixal3D de una vista deja el modelo inclinado como la cámara de la imagen: por defecto se endereza en objetos y
   // cuadrúpedos (imagen de tres cuartos desde arriba), no en humanoides (de frente ya sale derecho); pipeline.alinear_pixal3d
