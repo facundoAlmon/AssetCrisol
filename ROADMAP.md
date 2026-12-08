@@ -273,6 +273,15 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       las capas internas y las piezas sueltas (`sacar_interior`, `cortar_puentes`), si los brazos se funden con el
       cuerpo donde se tocan y si inventa detalle que cambia la cara. Después: Decimate + UltraTex + `blender` y
       `revision.png`.
+      Primera prueba (2026-12-08, Cris de Pixal3D, cocinero y gato de TRELLIS.2; ComfyUI 0.47.5, fp16): la cadena
+      512→1024→1536 tarda 2-2,5 min y usa ~7,7 GB. **Sin las dos pasadas de Remesh `solid` la malla sale rota**
+      (parches, agujeros, piernas deshechas a 1536). Con Remesh: una sola pieza; en Cris `sacar_interior` borra
+      2,6 mil caras en vez de 117 mil y los cortes no muestran capas dobles. Más fiel a la imagen en las caras
+      (ojos abiertos de Cris, barba del cocinero; la del motor tenía la boca abierta); pierde los bigotes del gato.
+      Con el bone heat directo, **todos los vértices quedan sin peso**: anda con `modelo.pesos_estanca: 0.01`. Cris
+      completa (Decimate a 100 mil, `ultratex`, `blender`, `iso`, `revisar`): `revision.png` pareja a la actual,
+      con la cara del render de frente algo más hundida en los ojos. Probar el cocinero y el gato completos (sus
+      mallas del motor son peores) antes de decidir; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).

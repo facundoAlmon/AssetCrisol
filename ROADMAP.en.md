@@ -283,6 +283,15 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       inner layers and loose pieces go away (`sacar_interior`, `cortar_puentes`), whether arms fuse with the body
       where they touch, and whether it invents detail that changes the face. Then: Decimate + UltraTex + `blender` and
       `revision.png`.
+      First test (2026-12-08, Cris from Pixal3D, the cook and the cat from TRELLIS.2; ComfyUI 0.47.5, fp16): the
+      512→1024→1536 chain takes 2-2.5 min and uses ~7.7 GB. **Without the two `solid` Remesh passes the mesh comes out
+      broken** (patches, holes, legs falling apart at 1536). With Remesh: a single piece; on Cris `sacar_interior`
+      removes 2.6 k faces instead of 117 k and the cross-sections show no double layers. More faithful to the image on
+      faces (Cris's open eyes, the cook's beard; the engine's had an open mouth); the cat loses its whiskers. With
+      direct bone heat **every vertex ends up without weight**: it works with `modelo.pesos_estanca: 0.01`. Full Cris
+      (Decimate to 100 k, `ultratex`, `blender`, `iso`, `revisar`): `revision.png` on par with the current one, with
+      the face in the front render a bit more sunken around the eyes. Try the full cook and cat (their engine meshes
+      are worse) before deciding; tests in `Utilidades/pruebas_hi3d/` (outside the repo).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
