@@ -280,8 +280,12 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       (ojos abiertos de Cris, barba del cocinero; la del motor tenía la boca abierta); pierde los bigotes del gato.
       Con el bone heat directo, **todos los vértices quedan sin peso**: anda con `modelo.pesos_estanca: 0.01`. Cris
       completa (Decimate a 100 mil, `ultratex`, `blender`, `iso`, `revisar`): `revision.png` pareja a la actual,
-      con la cara del render de frente algo más hundida en los ojos. Probar el cocinero y el gato completos (sus
-      mallas del motor son peores) antes de decidir; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo).
+      con la cara del render de frente algo más hundida en los ojos. Después, completos (con `pesos_estanca` anda
+      el rig de los dos): el gato de TRELLIS.2 (`sacar_interior` saca 3 caras; pierde casi todos los bigotes, queda
+      uno de un lado) y un chico de TRELLIS.2 con estampados, contra el mismo repintado con UltraTex sin Hi3D: pelo
+      en mechones y cara con más detalle, a tamaño de sprite casi igual. Conclusión provisoria: mejora la malla
+      (capas internas, piezas), no tanto el sprite. Falta decidir si entra como opción (`malla.refinar`) y con qué
+      valores por defecto; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).

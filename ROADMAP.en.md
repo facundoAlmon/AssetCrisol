@@ -290,8 +290,12 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       faces (Cris's open eyes, the cook's beard; the engine's had an open mouth); the cat loses its whiskers. With
       direct bone heat **every vertex ends up without weight**: it works with `modelo.pesos_estanca: 0.01`. Full Cris
       (Decimate to 100 k, `ultratex`, `blender`, `iso`, `revisar`): `revision.png` on par with the current one, with
-      the face in the front render a bit more sunken around the eyes. Try the full cook and cat (their engine meshes
-      are worse) before deciding; tests in `Utilidades/pruebas_hi3d/` (outside the repo).
+      the face in the front render a bit more sunken around the eyes. Then, full runs (with `pesos_estanca` both rigs
+      work): the TRELLIS.2 cat (`sacar_interior` removes 3 faces; it loses almost all its whiskers, one stays on one
+      side) and a TRELLIS.2 kid with printed clothes, against the same UltraTex repaint without Hi3D: hair in strands
+      and a more detailed face, almost the same at sprite size. Provisional conclusion: it improves the mesh (inner
+      layers, pieces), not so much the sprite. Still to decide whether it goes in as an option (`malla.refinar`) and
+      with which defaults; tests in `Utilidades/pruebas_hi3d/` (outside the repo).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
