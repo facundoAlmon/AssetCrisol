@@ -265,8 +265,10 @@ Result (2026-11-05):
 - [x] Vehicles that are not cars: the `vistas` prompts and the back view say "toy car" (tail lights, spoiler) and Qwen
       turns a wagon into a car; build them from the prop's description.
 - [ ] Hands: always open (the rig has no fingers); evaluate a fist by shape or simple finger bones.
-- [ ] Doubtful options: `modelo.simetria` and `render.oscuro_brillante` (tested without a clear use): document or
-      remove.
+- [x] Doubtful options (2026-12-10). **Decided without you (to review):** characters' `modelo.simetria`, removed (no
+      asset used it; it mirrored mesh and UVs and broke one-sided details; the vehicles' one stays);
+      `render.oscuro_brillante` stays and is documented for making visors and glasses shine on matte UltraTex assets
+      (no style or asset uses it yet: not tested on an UltraTex one).
 
 ## New models to evaluate (PixelArtistry repos, 2026-12-08)
 None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's mesh (geometry only, 8-12 M faces at
@@ -298,10 +300,15 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       layers, pieces), not so much the sprite. Still to decide whether it goes in as an option (`malla.refinar`) and
       with which defaults; tests in `Utilidades/pruebas_hi3d/` (outside the repo). It went in as an optional step (2026-12-08):
       `malla.refinar` / `crisol refinar`, chain up to 1536, 100 thousand faces, `pesos_estanca` 0.01.
-- [ ] Hi3D, still to test: `malla` from scratch with `refinar` (not only `crisol refinar` on an existing one),
-      `malla.candidatos` with `refinar` (and a refined or unrefined `desde`), `diezmar.py` with `validate()` in a full
-      refinement, `tests/humo.py`, the int8 checkpoint (`hi3d_v1_int8`, ~4.3 GB: faster, as good?) and a prop.
-      Rebuild the Docker image with the new node and weights when publishing.
+- [x] Hi3D, what was left to test (2026-12-10, temporary data): `malla` from scratch with `refinar` on Cris (Pixal3D
+      4 views 70 s + Hi3D 135 s + UltraTex; `pesos_estanca` set itself, 0 unweighted, inside-out 0.2 %, comparable
+      `revision.png`); `malla.candidatos` with `desde` + `refinar` on the crate (two refined candidates and `comparar`);
+      `diezmar.py` with `validate()` without exporter warnings; `tests/humo.py` fine. Prop (the crate): it works, but
+      Hi3D takes 5-7 min (16 M faces) and UltraTex paints the wood more orange and streaky: not worth it on simple
+      props. int8 checkpoint: `malla.refinar.modelo: "hi3d_v1_int8"` (new); on the crate it comes out almost the same
+      and ~30 % faster. **Decided without you (to review):** int8 stays an option, not the default (tested on one prop
+      only, not on characters), and `instalar.sh` does not download it. Left: rebuild the Docker image with the node and
+      weights when publishing.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
@@ -321,10 +328,12 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       streaks between views: `bake_quality = Quality` (takes the pixels of the best camera, with the front as anchor)
       and `refine_denoise` (repaints the views from a shared texture, ~+5 min). Try it on Cris (thighs when waving and
       punching).
-- [ ] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): the 4 views in one 4096×1024 image and a prompt that
-      describes a true side view (exactly 90°, one eye visible, far arm hidden, camera orbiting a static character).
-      Try that wording with Qwen Edit for the views that copy the chest or come out mirrored. Qwen Image 2.1 has a
-      research license: not as a default model.
+- [x] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): its side-view wording (exactly 90°, one eye visible,
+      far arm hidden, camera orbiting a static character) was tested with Qwen Edit on five characters whose side views
+      came out three-quarter (2026-12-10, seeds 7 and 11, same seed with both prompts): they come out almost the same
+      as now (the seed matters more than the wording); on one, worse. **Discarded** (decided without you: to review);
+      the test code was not kept. The 4096×1024 sheet needs Qwen Image 2.1 (research license): not tested. For a
+      three-quarter side view: another `malla.seed_vistas`.
 - [ ] Separate head (PixelArtistry-Split-Character): crop the head, isolate it with Qwen Edit, generate it with
       TRELLIS.2 (not Pixal3D: it changes the camera per part) and replace it on the body. For small faces and
       portraits; fitting it is the hard part.

@@ -35,7 +35,8 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
   permitido) afina la forma de la malla del motor antes de UltraTex: sale de una pieza, sin capas internas ni piezas
   sueltas y con la cara más fiel a la imagen (~3 min, ~8 GB de VRAM). Necesita `malla.ultratex` (Hi3D no da color);
   la malla del motor queda en `motor_sin_refinar.glb` y `crisol deshacer <n> --paso refinar` la devuelve. Con la
-  malla refinada `modelo.pesos_estanca` vale 0.01 por defecto. `instalar.sh` (nivel completo, +~11 GB), `doctor`,
+  malla refinada `modelo.pesos_estanca` vale 0.01 por defecto. `malla.refinar.modelo: "hi3d_v1_int8"` usa el
+  checkpoint int8 (la mitad de grande y más rápido; se baja a mano). `instalar.sh` (nivel completo, +~11 GB), `doctor`,
   licencias, la UI (Ajustes > Malla y el botón *Refinar la malla*) y el MCP lo conocen.
 - Pesos por zonas desde `crisol ui` (Resultado > Guía > *Pesos por zonas*): las cajas de `modelo.pesos_zonas` se
   dibujan y se arrastran sobre los renders de frente y de costado de la guía, con el hueso de cada una; al guardar
@@ -81,6 +82,11 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
   en las 8 direcciones del iso. Por ahora procedural (`metodos.CUADROS` ya la acepta para un clip de Kimodo).
 - Malla según la VRAM: con menos de 16 GB (`nvidia-smi`, o `vram_gb` en la config), sin `malla.resolucion` arranca
   a 512 en TRELLIS.2 y a 1024 en Pixal3D en vez de esperar el OOM; `doctor` lo avisa. Sin probar en una placa así.
+
+### Quitado
+- `modelo.simetria` en personajes (espejaba un lado de la malla y de la textura sobre el otro): ningún asset lo usaba
+  y rompía los detalles de un lado y las poses que no son simétricas. Si un json lo trae, se ignora. La `simetria`
+  de los vehículos (`vehiculo.simetria`) sigue igual.
 
 ### Arreglado
 - Renombrar, deshacer o borrar un asset decía "hay un crisol con <n> corriendo" si corría un paso de un asset con el

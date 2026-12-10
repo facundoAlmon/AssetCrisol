@@ -782,6 +782,10 @@ back). Adds ~3 min (~8 GB of VRAM) and ~10 GB of models (`instalar.sh`'s full le
 little: it pays off more in the real-time 3D model and where inner layers show.
 - `resolucion` (1536): the last stage (`512`, `1024` or `1536`).
 - `seed` (42), `caras` (100000), `pasos` (25).
+- `modelo`: `hi3d_v1` (default, ~7.7 GB) or `hi3d_v1_int8` (~4.3 GB; on a crate it came out almost the same and
+  ~30 % faster). `instalar.sh` does not download the int8 one: `hf download Aero-Ex/ComfyUI-Hi3D
+  checkpoints/hi3d_v1_int8.safetensors` and move it to `<comfyui_dir>/models/checkpoints/`.
+- It takes longer on props (a crate: 5-7 min, 16 M faces before bringing it down).
 - With Hi3D's mesh, bone heat gives no vertex any weight: unless the json says otherwise, `modelo.pesos_estanca` is
   0.01 (bone heat on a watertight copy).
 - Tested on Pixal3D and TRELLIS.2 humanoids and on a cat; not on vehicles (`refinar` exits with an error).
@@ -894,8 +898,7 @@ renders the side-view frames and the portrait. All animations are **in place** (
    is hidden if no ray in the direction it faces gets out of the mesh (`malla.sacar_interior: false` turns it off).
    If the mesh has outer faces with flipped normals, that rule deletes them (a bird lost its head and beak):
    `modelo.normales: true` recomputes normals per piece and casts rays both ways (off by default: on others it adds
-   smudges). The inside-out row of `revisar` catches it. `modelo.simetria` (`"izquierda"` = +X, or `"derecha"`)
-   mirrors one side onto the other: only for symmetric poses without one-sided details worth keeping;
+   smudges). The inside-out row of `revisar` catches it;
 3. skeleton (`rig_lib.py`) + automatic weights (bone heat) + **spatial** weight smoothing (average with vertices
    closer than `modelo.suavizar_pesos`, 0.03 for a height of 1.85); aborts if more than 1 % is left unweighted.
    **Loose pieces** (eyes, holsters, tails) copy the weights of the nearest body vertex, unless that doesn't match
@@ -1122,7 +1125,7 @@ The most used keys: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla.mot
 | `malla.vistas` | (`pixal3d`) `true` = 4-view model with Qwen's back and sides |
 | `malla.seed_estructura` | (`pixal3d`, optional) seed for the coarse structure |
 | `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
-| `malla.refinar` | (optional, with `malla.ultratex`) `true` or `{"resolucion", "seed", "caras", "pasos"}`: Hi3D refines the shape before UltraTex (see *Hi3D*) |
+| `malla.refinar` | (optional, with `malla.ultratex`) `true` or `{"resolucion", "seed", "caras", "pasos", "modelo"}`: Hi3D refines the shape before UltraTex (see *Hi3D*) |
 | `malla.fondo` | (optional) rembg model: `u2net` or `birefnet-general` |
 | `malla.alfa_min` | (optional) minimum image alpha for TRELLIS.2 |
 | `malla.margen` | (optional) crop margin for TRELLIS.2 (1.1) |
@@ -1131,7 +1134,6 @@ The most used keys: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla.mot
 | `modelo.altura` | height in Blender units (1.85 = the rig template's scale) |
 | `modelo.articulaciones` | `null` = estimated; or the block edited from `guia.json` |
 | `modelo.normales` | (optional) normals recomputed per piece (see 3b) |
-| `modelo.simetria` | (optional) `"izquierda"` (left) or `"derecha"` (right) |
 | `modelo.ojos` | (optional) eye discs and hole covering (see 3b) |
 | `modelo.suavizar_pesos` | (0.03) radius of the spatial weight smoothing; 0 = none |
 | `modelo.preservar_volumen` | (`true`) dual quaternions in the Armature |
@@ -1200,7 +1202,7 @@ config and generate a test character and prop to check they match before produci
 | `render.rugosidad_ultratex` | roughness of assets repainted with UltraTex (0.95; `null` = use `rugosidad`) | Blender |
 | `render.metal`, `render.entorno` | (optional) Metallic and a gradient environment `[[height 0-1, gray], ...]`: metal reflects the environment, and a light band on the horizon makes the highlights | Blender |
 | `render.metal_gris`, `render.rugosidad_metal` | (optional) `[sat_metal, sat_non_metal]`: metal only on the gray/white parts of the texture (metal armor over skin) | Blender |
-| `render.oscuro_brillante` | (optional) `{valor, saturacion, rugosidad}`: dark, colorless areas with a different roughness (leather, black plastic) | Blender |
+| `render.oscuro_brillante` | (optional) `{valor, saturacion, rugosidad}`: the dark, colorless parts of the texture (brightness < `valor`, 0.12; saturation < `saturacion`, 0.35) with another `rugosidad` (0.12). To make visors, glasses or black plastic shine on a matte asset (UltraTex ones render at 0.95) | Blender |
 | `render.emisivo` | (optional) `{tono: [min, max], saturacion, valor, fuerza}`: whatever has that color in the texture glows (molten metal, embers, lava, screens); hue in degrees (orange-yellow: `[15, 60]`), strength ~1 (more washes the color out) | Blender |
 | `render.oclusion` | (optional) `{distancia, fuerza}`: darkens grooves and joints (Ambient Occlusion node over the base color) | Blender |
 | `posproceso` | `saturacion`, `contraste`, `brillo`, `nitidez` (optional), `tinte` + `tinte_fuerza`, `contorno_px` + `contorno_color` | sprites |

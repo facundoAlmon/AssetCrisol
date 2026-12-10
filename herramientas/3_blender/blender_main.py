@@ -173,10 +173,6 @@ def importar():
     s = ALTURA / (zmax - zmin)
     for v in mesh.data.vertices:
         v.co = Vector(((v.co.x - cx) * s, (v.co.y - cy) * s, (v.co.z - zmin) * s))
-    # 'izquierda' (+X) o 'derecha': ese lado se espeja sobre el otro (plano x = 0, el centro de la caja). Solo para
-    # modelos en pose simétrica: con un pie adelante o el cuerpo apenas girado (un robot) se rompe; espeja la cara
-    if PJ['modelo'].get('simetria') and not PJ.get('vehiculo'):
-        vehiculo.simetria(mesh, PJ['modelo']['simetria'])
     # el glTF viene partido en las costuras UV: soldar (el UV es por loop, no se pierde) -> bone heat funciona
     bm = bmesh.new(); bm.from_mesh(mesh.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)

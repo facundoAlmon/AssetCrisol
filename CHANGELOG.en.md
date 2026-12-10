@@ -37,7 +37,8 @@ the format of `personaje.json` or of the sheets (noted here).
   allowed) refines the engine's mesh shape before UltraTex: it comes out in one piece, without inner layers or loose
   pieces and with a face closer to the image (~3 min, ~8 GB of VRAM). It needs `malla.ultratex` (Hi3D gives no
   color); the engine's mesh stays in `motor_sin_refinar.glb` and `crisol deshacer <n> --paso refinar` brings it back.
-  With the refined mesh `modelo.pesos_estanca` defaults to 0.01. `instalar.sh` (full level, +~11 GB), `doctor`,
+  With the refined mesh `modelo.pesos_estanca` defaults to 0.01. `malla.refinar.modelo: "hi3d_v1_int8"` uses the int8
+  checkpoint (half the size and faster; downloaded by hand). `instalar.sh` (full level, +~11 GB), `doctor`,
   licenses, the UI (Settings > Mesh and the *Refine mesh* button) and the MCP know about it.
 - Weight zones from `crisol ui` (Result > Guide > *Weight zones*): the `modelo.pesos_zonas` boxes are drawn and
   dragged over the guide's front and side renders, with each one's bone; when saving it offers to redo the rig.
@@ -82,6 +83,11 @@ the format of `personaje.json` or of the sheets (noted here).
 - Mesh according to VRAM: with less than 16 GB (`nvidia-smi`, or `vram_gb` in the config), without
   `malla.resolucion` it starts at 512 in TRELLIS.2 and at 1024 in Pixal3D instead of waiting for the OOM; `doctor`
   warns about it. Not tested on such a card.
+
+### Removed
+- `modelo.simetria` on characters (it mirrored one side of the mesh and texture onto the other): no asset used it, and
+  it broke one-sided details and poses that are not symmetric. A json that has it is ignored. The vehicles'
+  `simetria` (`vehiculo.simetria`) stays the same.
 
 ### Fixed
 - Renaming, undoing or deleting an asset said "hay un crisol con <n> corriendo" if a step was running for an asset

@@ -256,7 +256,10 @@ Resultado (2026-11-05):
 - [x] Vehículos que no son autos: los prompts de `vistas` y la vista de atrás dicen "toy car" (luces traseras,
       alerón) y Qwen convierte una vagoneta en un auto; armarlos desde la descripción del objeto.
 - [ ] Manos: siempre abiertas (el rig no tiene dedos); evaluar un puño por forma o huesos de dedos simples.
-- [ ] Opciones dudosas: `modelo.simetria` y `render.oscuro_brillante` (probadas sin uso claro): documentar o sacar.
+- [x] Opciones dudosas (2026-12-10). **Decidido sin vos (revisar):** `modelo.simetria` de personajes, sacada (ningún
+      asset la usaba; espejaba malla y UV y rompía los detalles de un lado; la de vehículos queda);
+      `render.oscuro_brillante`, se queda y se documenta para que visores y anteojos brillen en los assets mates de
+      UltraTex (ningún estilo ni asset la usa todavía: sin probar en uno de UltraTex).
 
 ## Modelos nuevos a evaluar (repos de PixelArtistry, 2026-12-08)
 Ninguno genera desde cero: Hi3D y Direct3D-V3 refinan la malla del motor (sale solo geometría, 8-12 M caras a 1536)
@@ -288,10 +291,14 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       (capas internas, piezas), no tanto el sprite. Falta decidir si entra como opción (`malla.refinar`) y con qué
       valores por defecto; pruebas en `Utilidades/pruebas_hi3d/` (fuera del repo). Entró como paso opcional
       (2026-12-08): `malla.refinar` / `crisol refinar`, cadena hasta 1536, 100 mil caras, `pesos_estanca` 0.01.
-- [ ] Hi3D, lo que falta probar: `malla` desde cero con `refinar` (no solo `crisol refinar` sobre una ya hecha),
-      `malla.candidatos` con `refinar` (y un `desde` refinado o no), `diezmar.py` con `validate()` en un refinado
-      completo, `tests/humo.py`, el checkpoint int8 (`hi3d_v1_int8`, ~4,3 GB: más rápido, ¿igual de bueno?) y un objeto.
-      Rehacer la imagen Docker con el nodo y los pesos nuevos al publicar.
+- [x] Hi3D, lo que faltaba probar (2026-12-10, datos temporales): `malla` desde cero con `refinar` en Cris (Pixal3D
+      4 vistas 70 s + Hi3D 135 s + UltraTex; `pesos_estanca` se puso solo, 0 sin peso, revés 0,2 %, `revision.png`
+      pareja); `malla.candidatos` con `desde` + `refinar` en la caja (dos candidatos refinados y `comparar`);
+      `diezmar.py` con `validate()` sin avisos del exportador; `tests/humo.py` bien. Objeto (la caja): anda, pero Hi3D
+      tarda 5-7 min (16 M de caras) y UltraTex pinta la madera más naranja y con rayas: no conviene en objetos simples.
+      Checkpoint int8: `malla.refinar.modelo: "hi3d_v1_int8"` (nuevo); en la caja sale casi igual y ~30 % más rápido.
+      **Decidido sin vos (revisar):** el int8 queda como opción y no por defecto (probado en un solo objeto, no en
+      personajes) ni lo baja `instalar.sh`. Falta: rehacer la imagen Docker con el nodo y los pesos al publicar.
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).
@@ -310,10 +317,12 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       las rayas entre vistas: `bake_quality = Quality` (toma los píxeles de la mejor cámara, el frente de ancla) y
       `refine_denoise` (repinta las vistas desde una textura compartida, ~+5 min). Probar en Cris (muslos al saludar
       y en el golpe).
-- [ ] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): las 4 vistas en una imagen de 4096×1024 y un prompt
-      que describe el costado real (90° exactos, un ojo visible, brazo lejano oculto, cámara que gira alrededor de
-      un personaje quieto). Probar esa redacción con Qwen Edit para las vistas que copian el pecho o salen espejadas.
-      Qwen Image 2.1 tiene licencia de investigación: no como modelo por defecto.
+- [x] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): probada su redacción del costado (90° exactos, un
+      solo ojo, brazo lejano oculto, cámara que gira alrededor de un personaje quieto) con Qwen Edit en cinco
+      personajes cuyos costados salían de tres cuartos (2026-12-10, seeds 7 y 11, misma seed con los dos prompts):
+      salen casi iguales a los de ahora (la seed pesa más que la redacción); en uno, peor. **Descartada** (decidido sin
+      vos: revisar); el código de prueba no quedó. La hoja de 4096×1024 necesita Qwen Image 2.1 (licencia de
+      investigación): no se probó. Para un costado de tres cuartos: otra `malla.seed_vistas`.
 - [ ] Cabeza aparte (PixelArtistry-Split-Character): recortar la cabeza, aislarla con Qwen Edit, generarla con
       TRELLIS.2 (no Pixal3D: cambia la cámara por parte) y reemplazarla en el cuerpo. Para caras chicas y retratos;
       el encaje es lo difícil.

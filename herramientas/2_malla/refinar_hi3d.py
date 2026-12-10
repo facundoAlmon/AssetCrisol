@@ -10,25 +10,28 @@ import json, os, shutil, subprocess, sys, time, urllib.request, uuid
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '1_imagen'))
 import generar_imagen  # noqa: E402
 
-CKPT = 'hi3d_v1.safetensors'
+MODELOS = ('hi3d_v1', 'hi3d_v1_int8')   # checkpoints/<modelo>.safetensors: el int8 pesa la mitad (~4,3 GB)
 DINO, CLIP = 'dinov2-large.safetensors', 'clip-vit-large-patch14.safetensors'
 RESOLUCIONES = ('512', '1024', '1536')   # Hi3D refina en cadena: cada etapa parte de la anterior
 
 
 def opciones(op):
-    """malla.refinar: true o {resolucion, seed, caras, pasos} -> valores efectivos."""
+    """malla.refinar: true o {resolucion, seed, caras, pasos, modelo} -> valores efectivos."""
     op = op if isinstance(op, dict) else {}
     reso = str(op.get('resolucion', 1536))
     if reso not in RESOLUCIONES:
         sys.exit(f'[refinar] malla.refinar.resolucion: {reso} (hay {", ".join(RESOLUCIONES)})')
+    modelo = op.get('modelo', MODELOS[0])
+    if modelo not in MODELOS:
+        sys.exit(f'[refinar] malla.refinar.modelo: {modelo} (hay {", ".join(MODELOS)})')
     return {'resolucion': reso, 'seed': int(op.get('seed', 42)), 'caras': int(op.get('caras', 100000)),
-            'pasos': int(op.get('pasos', 25))}
+            'pasos': int(op.get('pasos', 25)), 'modelo': modelo}
 
 
 def workflow(imagen, malla, prefijo, op):
     n = lambda c, **i: {'class_type': c, 'inputs': i}  # noqa: E731
     w = {
-        'ckpt': n('Hi3DCheckpointLoader', ckpt_name=CKPT),
+        'ckpt': n('Hi3DCheckpointLoader', ckpt_name=op['modelo'] + '.safetensors'),
         'dino': n('CLIPVisionLoader', clip_name=DINO),
         'clip': n('CLIPVisionLoader', clip_name=CLIP),
         'img': n('LoadImage', image=imagen),

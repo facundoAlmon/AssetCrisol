@@ -767,6 +767,10 @@ UltraTex la pinta. La del motor queda en `trabajo/malla/motor_sin_refinar.glb` (
 `instalar.sh`). A tamaño de sprite cambia poco: rinde más en el modelo para juego 3D y donde las capas internas se ven.
 - `resolucion` (1536): última etapa (`512`, `1024` o `1536`).
 - `seed` (42), `caras` (100000), `pasos` (25).
+- `modelo`: `hi3d_v1` (por defecto, ~7,7 GB) o `hi3d_v1_int8` (~4,3 GB; en una caja salió casi igual y ~30 % más
+  rápido). El int8 no lo baja `instalar.sh`: `hf download Aero-Ex/ComfyUI-Hi3D checkpoints/hi3d_v1_int8.safetensors`
+  y moverlo a `<comfyui_dir>/models/checkpoints/`.
+- En objetos tarda más (una caja: 5-7 min, 16 M de caras antes de bajarla).
 - Con la malla de Hi3D el bone heat no le da peso a ningún vértice: si el json no dice otra cosa,
   `modelo.pesos_estanca` vale 0.01 (bone heat sobre una copia estanca).
 - Probado en humanoides de Pixal3D y TRELLIS.2 y en un gato; no en vehículos (`refinar` sale con error).
@@ -880,9 +884,7 @@ los frames laterales y el retrato. Todas las animaciones son **en el lugar** (el
    "agujeros"). Una cara es escondida si ningún rayo hacia donde mira sale de la malla (`malla.sacar_interior: false`
    lo apaga). Si la malla trae caras de afuera con la normal al revés, esa regla las borra (un pájaro perdía la
    cabeza y el pico): `modelo.normales: true` recalcula las normales por pieza y mira los rayos por los dos lados
-   (apagado por defecto: en otros suma manchas). Lo detecta la fila de revés de `revisar`.
-   `modelo.simetria` (`"izquierda"` = +X, o `"derecha"`) espeja un lado sobre el otro: solo para poses simétricas sin
-   detalles de un lado que haya que conservar;
+   (apagado por defecto: en otros suma manchas). Lo detecta la fila de revés de `revisar`;
 3. esqueleto (`rig_lib.py`) + pesos automáticos (bone heat) + suavizado **espacial** de pesos (promedio con los
    vértices a menos de `modelo.suavizar_pesos`, 0.03 para 1.85 de alto); aborta si queda más del 1 % sin peso. Las
    **piezas sueltas** (ojos, cartucheras, colas) copian los pesos del vértice más cercano del cuerpo, salvo que eso
@@ -1111,7 +1113,7 @@ Las claves más usadas: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla
 | `malla.vistas` | (`pixal3d`) `true` = modelo de 4 vistas con espalda y costados de Qwen |
 | `malla.seed_estructura` | (`pixal3d`, opcional) seed de la estructura gruesa |
 | `malla.ultratex` | `true` o `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = candidatos de cara (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = qué parte del alto entra en la foto) y `"elegida"`: la de la persona (sin elegir, la primera). Con `malla.candidatos` se usa una sola seed |
-| `malla.refinar` | (opcional, con `malla.ultratex`) `true` o `{"resolucion", "seed", "caras", "pasos"}`: Hi3D afina la forma antes de UltraTex (ver *Hi3D*) |
+| `malla.refinar` | (opcional, con `malla.ultratex`) `true` o `{"resolucion", "seed", "caras", "pasos", "modelo"}`: Hi3D afina la forma antes de UltraTex (ver *Hi3D*) |
 | `malla.fondo` | (opcional) modelo de rembg: `u2net` o `birefnet-general` |
 | `malla.alfa_min` | (opcional) alfa mínimo de la imagen para TRELLIS.2 |
 | `malla.margen` | (opcional) margen del recorte para TRELLIS.2 (1.1) |
@@ -1120,7 +1122,6 @@ Las claves más usadas: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla
 | `modelo.altura` | alto en unidades de Blender (1.85 = escala de la plantilla del rig) |
 | `modelo.articulaciones` | `null` = estimadas; o el bloque editado desde `guia.json` |
 | `modelo.normales` | (opcional) normales recalculadas por pieza (ver 3b) |
-| `modelo.simetria` | (opcional) `"izquierda"` o `"derecha"` |
 | `modelo.ojos` | (opcional) discos de ojo y tapado de agujeros (ver 3b) |
 | `modelo.suavizar_pesos` | (0.03) radio del suavizado espacial de pesos; 0 = sin suavizar |
 | `modelo.preservar_volumen` | (`true`) cuaterniones duales en el Armature |
@@ -1189,7 +1190,7 @@ un personaje y un objeto de prueba para ver que combinen antes de producir el re
 | `render.rugosidad_ultratex` | rugosidad de los assets repintados con UltraTex (0.95; `null` = la de `rugosidad`) | Blender |
 | `render.metal`, `render.entorno` | (opcionales) Metallic y ambiente en degradé `[[altura 0-1, gris], ...]`: el metal refleja el entorno, y una franja clara en el horizonte hace los brillos | Blender |
 | `render.metal_gris`, `render.rugosidad_metal` | (opcionales) `[sat_metal, sat_no_metal]`: metal solo en lo gris/blanco de la textura (armadura metálica sobre piel) | Blender |
-| `render.oscuro_brillante` | (opcional) `{valor, saturacion, rugosidad}`: lo oscuro y sin color con otra rugosidad (cuero, plástico negro) | Blender |
+| `render.oscuro_brillante` | (opcional) `{valor, saturacion, rugosidad}`: lo oscuro y sin color de la textura (brillo < `valor`, 0.12; saturación < `saturacion`, 0.35) con otra `rugosidad` (0.12). Para que visores, anteojos o plástico negro brillen en un asset mate (los de UltraTex van a 0.95) | Blender |
 | `render.emisivo` | (opcional) `{tono: [min, max], saturacion, valor, fuerza}`: lo de ese color en la textura brilla (metal fundido, brasas, lava, pantallas); tono en grados (naranja-amarillo: `[15, 60]`), fuerza ~1 (más lava el color) | Blender |
 | `render.oclusion` | (opcional) `{distancia, fuerza}`: oscurece ranuras y uniones (nodo Ambient Occlusion sobre el color base) | Blender |
 | `posproceso` | `saturacion`, `contraste`, `brillo`, `nitidez` (opcional), `tinte` + `tinte_fuerza`, `contorno_px` + `contorno_color` | sprites |
