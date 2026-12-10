@@ -313,10 +313,18 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       `malla.ultratex` (sale sin color) y no usa `resolucion` (los candidatos heredan la de Pixal3D); `pasos` 50; (3) no
       entra en ninguna receta ni plantilla: solo como candidato o motor a mano; (4) solo se instala con driver ≥ 580
       (torch cu130); (5) la imagen Docker no lo trae. Falta: un objeto, vegetación, un cuadrúpedo completo, vehículos.
-- [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, Python puro; probado solo en Windows) para
-      las rayas entre vistas: `bake_quality = Quality` (toma los píxeles de la mejor cámara, el frente de ancla) y
-      `refine_denoise` (repinta las vistas desde una textura compartida, ~+5 min). Probar en Cris (muslos al saludar
-      y en el golpe).
+- [x] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0) integrado como `malla.ultratex.modular`
+      (2026-12-10). Cris: con espalda y costados de Qwen, el gris de los puños se corre al antebrazo y hay manchas en
+      la mejilla; solo con la espalda queda mejor que el actual (piel pareja, anteojos dorados como en la imagen,
+      muslos y antebrazos limpios) y en 75 s en vez de ~4 min. Cocinero (TRELLIS.2): textura pareja y espalda bien
+      (las vistas a 45° de atrás tiñen la camisa pero el horneado no lo pasa). Anda en Linux con los modelos fp8 de
+      siempre (no hacen falta los GGUF de sus workflows). **Decidido sin vos (revisar):** (1) opcional, no por defecto
+      ni en recetas (dos personajes probados); (2) `refine_denoise` 0.35, 2048, 10 vistas, 4 pasos (su README); solo
+      albedo (sin pasada de metal/rugosidad); (3) `costados` se respeta igual que antes, documentado como "dejarlo
+      apagado"; (4) sin `seeds` de cara probados con Modular (debería andar: usa la misma función); (5) su README dice
+      que la licencia de FLUX.2 Klein base 9B permite usar comercialmente las salidas con restricciones, y
+      `docs/licencias.md` la da como no comercial: revisar cuál vale. Falta: más personajes, un objeto, si conviene
+      como defecto de la receta humanoide.
 - [x] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): probada su redacción del costado (90° exactos, un
       solo ojo, brazo lejano oculto, cámara que gira alrededor de un personaje quieto) con Qwen Edit en cinco
       personajes cuyos costados salían de tres cuartos (2026-12-10, seeds 7 y 11, misma seed con los dos prompts):

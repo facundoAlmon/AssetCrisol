@@ -694,7 +694,7 @@ def alinear_pixal3d(pj):
 def retexturizar_ultratex(pdir, pj, nombre):
     """Pinta de nuevo la malla del motor (modelo_motor.glb) con UltraTex: limpia (soldada, sin interior) ->
     6 vistas con FLUX.2 Klein -> modelo.glb. malla.ultratex: true o {"seed", "resolucion", "giro", "espalda",
-    "costados", "denoise_espalda", "sacar_luz"} (giro: segunda pasada con las cámaras giradas, para los costados; espalda: la de atrás sale de
+    "costados", "denoise_espalda", "sacar_luz", "modular"} (modular: UltraTex Modular, ver retexturizar_modular; giro: segunda pasada con las cámaras giradas, para los costados; espalda: la de atrás sale de
     trabajo/imagen/vista_back.png de Qwen en vez de inventarla; costados: ídem vista_left/right.png; sacar_luz: la luz
     que UltraTex pinta en la textura, fuera — `luz_pintada.py`; false la deja)."""
     import retexturizar_ultratex as ut
@@ -724,11 +724,16 @@ def retexturizar_ultratex(pdir, pj, nombre):
         caras_ultratex(pdir, pj, nombre, seeds, lambda s, glb: ut.retexturizar(
             CFG, nombre, os.path.join(out, 'limpia.glb'), os.path.join(out, 'sin_fondo.png'), glb, s,
             op.get('resolucion', 1024), pj['malla'].get('textura_px', 4096), op.get('giro', 0), espalda,
-            op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {})))
+            op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {}), op.get('modular')))
     else:
         ut.retexturizar(CFG, nombre, os.path.join(out, 'limpia.glb'), os.path.join(out, 'sin_fondo.png'), modelo,
                         seeds[0], op.get('resolucion', 1024), pj['malla'].get('textura_px', 4096),
-                        op.get('giro', 0), espalda, op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {}))
+                        op.get('giro', 0), espalda, op.get('denoise_espalda', 0.6), costados, op.get('sacar_luz', {}),
+                        op.get('modular'))
+    if op.get('modular'):
+        print('[ultratex] mirar trabajo/malla/ultratex_vistas.png (las 10 cámaras de Modular); la malla del motor quedó '
+              'en modelo_motor.glb')
+        return
     if espalda:
         print('[ultratex] mirar trabajo/malla/ultratex_espalda.png (inventada | la de Qwen encajada)')
     if costados:

@@ -27,6 +27,9 @@ the format of `personaje.json` or of the sheets (noted here).
   with Cris's rig: redo it when changing `anim.py`).
 
 ### Added
+- `malla.ultratex.modular`: paints with UltraTex Modular (UTX nodes from Mstafa-awad/UltraTex-ComfyUI-nodes,
+  GPL-3.0): 10 cameras, Qwen's back view as its camera's guide picture and a bake that keeps the best camera; ~1-2.5
+  min. Optional (no recipe uses it); `instalar.sh` (full level), `doctor` and the licenses know about it.
 - VecShape as a third mesh engine (`malla.motor: "vecshape"`, optional: `./instalar.sh --vecshape`, ~25 GB): the
   shape in ~1 min (~8 GB of VRAM) from a single image, without color (it needs `malla.ultratex`). Tested on Cris, a
   cook and a cat: a face closer to the image than Pixal3D 4 views and TRELLIS.2, a single piece, and bone heat works

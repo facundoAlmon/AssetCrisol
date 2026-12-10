@@ -762,6 +762,13 @@ from it). It is the best texture for humanoids on top of the 4-view Pixal3D shap
   On a model already painted without it (older assets), `crisol luz <n>` removes the light from `modelo.glb` and the
   face candidates without repainting (the face doesn't change); the originals stay in `trabajo/malla/con_luz/` and
   `crisol luz <n> --restaurar` brings them back. Then redo `blender` → `sprites` → `iso` → `anclas`.
+- `modular` (optional): paints with [UltraTex Modular](https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes) (UTX
+  nodes, GPL-3.0; `instalar.sh` installs them, full level) instead of the usual nodes: 10 cameras (the 6 + 4 at 45°)
+  at 2048, Qwen's back view (and the sides, with `costados`) goes in as its camera's guide picture with no first
+  pass, and the bake keeps the pixels of the best camera. `true` or `{"refine_denoise": 0.35, "resolucion": 2048,
+  "pasos": 4}` (`refine_denoise` repaints the views from one shared texture; 0 turns it off). It ignores `resolucion`,
+  `giro` and `denoise_espalda`. Tested on Cris and the cook (2026-12): ~1-2.5 min instead of ~4, smoother skin and the
+  goggles in the image's color; with `costados` the grey of the cuffs smeared onto the forearm (leave it off).
 
 While `ultratex` runs, `modelo.glb` is the engine's mesh: don't draw conclusions from a `guia` made at that moment.
 
@@ -1124,7 +1131,7 @@ The most used keys: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla.mot
 | `malla.caras / resolucion / textura_px / seed` | engine quality (see step 2) |
 | `malla.vistas` | (`pixal3d`) `true` = 4-view model with Qwen's back and sides |
 | `malla.seed_estructura` | (`pixal3d`, optional) seed for the coarse structure |
-| `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
+| `malla.ultratex` | `true` or `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz", "modular"}`; `"seeds": [1, 2, 3]` = face candidates (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = how much of the height goes into the shot) and `"elegida"`: the person's pick (unpicked, the first). With `malla.candidatos` a single seed is used |
 | `malla.refinar` | (optional, with `malla.ultratex`) `true` or `{"resolucion", "seed", "caras", "pasos", "modelo"}`: Hi3D refines the shape before UltraTex (see *Hi3D*) |
 | `malla.fondo` | (optional) rembg model: `u2net` or `birefnet-general` |
 | `malla.alfa_min` | (optional) minimum image alpha for TRELLIS.2 |

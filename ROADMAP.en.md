@@ -324,10 +324,17 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       Pixal3D's); `pasos` 50; (3) it is in no recipe or template: only as a candidate or a hand-set engine; (4) it only
       installs with driver ≥ 580 (torch cu130); (5) the Docker image does not include it. Still to test: a prop,
       vegetation, a full quadruped, vehicles.
-- [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, pure Python; tested only on Windows) for the
-      streaks between views: `bake_quality = Quality` (takes the pixels of the best camera, with the front as anchor)
-      and `refine_denoise` (repaints the views from a shared texture, ~+5 min). Try it on Cris (thighs when waving and
-      punching).
+- [x] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0) integrated as `malla.ultratex.modular`
+      (2026-12-10). Cris: with Qwen's back and sides, the grey of the cuffs smears onto the forearm and the cheek gets
+      stains; with the back only it beats the current one (smooth skin, golden goggles as in the image, clean thighs
+      and forearms) and in 75 s instead of ~4 min. Cook (TRELLIS.2): even texture and a correct back (the rear 45°
+      views tint the shirt but the bake doesn't carry it over). Works on Linux with the usual fp8 models (the GGUFs of
+      its workflows aren't needed). **Decided without you (to review):** (1) optional, not the default nor in recipes
+      (two characters tested); (2) `refine_denoise` 0.35, 2048, 10 views, 4 steps (its README); albedo only (no
+      metal/roughness pass); (3) `costados` is honored as before, documented as "leave it off"; (4) face `seeds` not
+      tested with Modular (it should work: same function); (5) its README says the FLUX.2 Klein base 9B license allows
+      commercial use of outputs with restrictions, while `docs/licenses.md` lists it as non-commercial: check which
+      holds. Left: more characters, a prop, whether it should be the humanoid recipe's default.
 - [x] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): its side-view wording (exactly 90°, one eye visible,
       far arm hidden, camera orbiting a static character) was tested with Qwen Edit on five characters whose side views
       came out three-quarter (2026-12-10, seeds 7 and 11, same seed with both prompts): they come out almost the same

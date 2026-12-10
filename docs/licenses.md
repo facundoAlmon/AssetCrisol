@@ -58,6 +58,7 @@ reference, the reference image belongs to you or whoever made it: its rights cou
 | rembg (U-2-Net) | background removal (TRELLIS.2) | MIT (rembg), Apache-2.0 (U-2-Net) | yes |
 | FLUX.2 Klein base 9B | UltraTex | Black Forest Labs non-commercial license (Klein 4B is Apache-2.0, but UltraTex uses the 9B) | **no** |
 | ComfyUI-UltraTex (nodes) | UltraTex | MIT | yes |
+| UltraTex-ComfyUI-nodes (UltraTex Modular) | `malla.ultratex.modular` | GPL-3.0 (the code; textures do not inherit the license) | yes |
 | UltraTex LoRA and decoder | UltraTex | no license published on ModelScope | (non-commercial anyway, because of FLUX.2 Klein) |
 | DWPose (comfyui_controlnet_aux) | joints | Apache-2.0 | yes |
 | DreamShaper XL Turbo | `sdxl` scenery | CreativeML Open RAIL++-M | yes, with the license's use restrictions |

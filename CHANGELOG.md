@@ -25,6 +25,9 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
   `herramientas/3_blender/procedurales.py` con el rig de Cris: rehacerlo al cambiar `anim.py`).
 
 ### Agregado
+- `malla.ultratex.modular`: pinta con UltraTex Modular (nodos UTX de Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0):
+  10 cámaras, la espalda de Qwen como foto guía de su cámara y un horneado que se queda con la mejor cámara; ~1-2,5
+  min. Opcional (no lo usa ninguna receta); `instalar.sh` (nivel completo), `doctor` y las licencias lo conocen.
 - VecShape como tercer motor de malla (`malla.motor: "vecshape"`, opcional: `./instalar.sh --vecshape`, ~25 GB): la
   forma en ≈1 min (~8 GB de VRAM) desde una sola imagen, sin color (necesita `malla.ultratex`). Probado en Cris, un
   cocinero y un gato: la cara más fiel a la imagen que Pixal3D 4 vistas y TRELLIS.2, una sola pieza y el bone heat

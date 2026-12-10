@@ -106,7 +106,8 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
 - `2_malla/`: `generar_malla_pixal3d.py` (workflow API armado en Python; modo `alinear`), `generar_malla_trellis.py`
   (venv TRELLIS.2; se relanza con `os.execv` tras un OOM), `retexturizar_ultratex.py` (`limpia.glb` + `sin_fondo.png`
   → `modelo.glb`; el del motor queda en `modelo_motor.glb`; `espalda`/`costados` con las vistas de Qwen; al final
-  `sacar_luz` → `luz_pintada.py` en Blender, y `reemplazar_color_base` cambia solo la imagen del GLB),
+  `sacar_luz` → `luz_pintada.py` en Blender, y `reemplazar_color_base` cambia solo la imagen del GLB; `malla.ultratex.modular` → `retexturizar_modular`, nodos UTX de
+  UltraTex Modular),
   `generar_malla_vecshape.py` (`malla.motor: "vecshape"`, opcional: `instalar.sh --vecshape`; solo forma, exige
   `malla.ultratex`; sin flash-attn: shim con SDPA; licencia de FlashVDM con regiones, nunca por defecto),
   `refinar_hi3d.py` (`malla.refinar`/`crisol refinar`, entre el motor y UltraTex: Hi3D en ComfyUI → `diezmar.py` en

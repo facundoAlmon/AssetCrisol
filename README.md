@@ -747,6 +747,13 @@ se hornean a UV nuevas → `modelo.glb`. La malla del motor queda en `modelo_mot
   En un modelo ya pintado sin esto (assets viejos), `crisol luz <n>` saca la luz de `modelo.glb` y de los candidatos de
   cara sin volver a pintar (la cara no cambia); los originales quedan en `trabajo/malla/con_luz/` y
   `crisol luz <n> --restaurar` los devuelve. Después, rehacer `blender` → `sprites` → `iso` → `anclas`.
+- `modular` (opcional): pinta con [UltraTex Modular](https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes) (nodos
+  UTX, GPL-3.0; los instala `instalar.sh`, nivel completo) en vez de los nodos de siempre: 10 cámaras (las 6 + 4 a 45°)
+  a 2048, la espalda de Qwen (y los costados, con `costados`) entra como foto guía de su cámara sin primera pasada, y
+  el horneado se queda con los píxeles de la mejor cámara. `true` o `{"refine_denoise": 0.35, "resolucion": 2048,
+  "pasos": 4}` (`refine_denoise` repinta las vistas desde una textura común; 0 lo apaga). No usa `resolucion`, `giro`
+  ni `denoise_espalda`. Probado en Cris y el cocinero (2026-12): ~1-2,5 min en vez de ~4, piel más pareja y los
+  anteojos con el color de la imagen; con `costados` el gris de los puños se corría al antebrazo (dejarlo apagado).
 
 Mientras corre `ultratex`, `modelo.glb` es la malla del motor: no sacar conclusiones de una `guia` hecha en ese
 momento.
@@ -1112,7 +1119,7 @@ Las claves más usadas: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla
 | `malla.caras / resolucion / textura_px / seed` | calidad del motor (ver paso 2) |
 | `malla.vistas` | (`pixal3d`) `true` = modelo de 4 vistas con espalda y costados de Qwen |
 | `malla.seed_estructura` | (`pixal3d`, opcional) seed de la estructura gruesa |
-| `malla.ultratex` | `true` o `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz"}`; `"seeds": [1, 2, 3]` = candidatos de cara (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = qué parte del alto entra en la foto) y `"elegida"`: la de la persona (sin elegir, la primera). Con `malla.candidatos` se usa una sola seed |
+| `malla.ultratex` | `true` o `{"seed", "resolucion", "giro", "espalda", "costados", "denoise_espalda", "sacar_luz", "modular"}`; `"seeds": [1, 2, 3]` = candidatos de cara (`trabajo/malla/ultratex_s<seed>.glb`, `caras.png`; `cara_alto`, 0.34 = qué parte del alto entra en la foto) y `"elegida"`: la de la persona (sin elegir, la primera). Con `malla.candidatos` se usa una sola seed |
 | `malla.refinar` | (opcional, con `malla.ultratex`) `true` o `{"resolucion", "seed", "caras", "pasos", "modelo"}`: Hi3D afina la forma antes de UltraTex (ver *Hi3D*) |
 | `malla.fondo` | (opcional) modelo de rembg: `u2net` o `birefnet-general` |
 | `malla.alfa_min` | (opcional) alfa mínimo de la imagen para TRELLIS.2 |

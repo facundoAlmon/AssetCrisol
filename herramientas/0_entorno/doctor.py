@@ -36,6 +36,8 @@ NODOS = {
     'gguf': (('comfyui-gguf',), 'https://github.com/city96/ComfyUI-GGUF'),
     'ultratex': (('comfyui-ultratex',), 'https://github.com/visualbruno/ComfyUI-UltraTex'),
     'hi3d': (('aero-ex-comfyui-hi3d',), 'https://github.com/Aero-Ex/Aero-Ex-ComfyUI-Hi3D'),
+    'ultratex_modular': (('ultratex-comfyui-nodes', 'ultratex-modular'),
+                         'https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes'),
     'dwpose': (('comfyui_controlnet_aux',), 'https://github.com/Fannovel16/comfyui_controlnet_aux'),
     'ipadapter': (('comfyui_ipadapter_plus',), 'https://github.com/cubiq/ComfyUI_IPAdapter_plus'),
 }
@@ -319,6 +321,8 @@ PASOS = [
     ('malla (VecShape)', [['vecshape', 'comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']],
      'VecShape (instalar.sh --vecshape) y UltraTex'),
     ('ultratex', [['comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']], 'ComfyUI-UltraTex + FLUX.2 Klein'),
+    ('ultratex (Modular)', [['comfyui', 'nodo_ultratex_modular', 'modelos_ultratex', 'blender']],
+     'UltraTex-ComfyUI-nodes + FLUX.2 Klein'),
     ('refinar (Hi3D)', [['comfyui', 'nodo_hi3d', 'modelos_hi3d', 'nodo_ultratex', 'modelos_ultratex', 'blender']],
      'Aero-Ex-ComfyUI-Hi3D + sus pesos (y UltraTex)'),
     ('articulaciones', [['comfyui', 'nodo_dwpose', 'blender']], 'comfyui_controlnet_aux (DWPose)'),
@@ -392,7 +396,9 @@ def _necesita(paso, pj, cfg):
     if paso == 'articulaciones':
         return {'comfyui', 'nodo_dwpose', 'blender'}
     if paso == 'ultratex':
-        return {'comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender'}
+        u = pj.get('malla', {}).get('ultratex')
+        extra = {'nodo_ultratex_modular'} if isinstance(u, dict) and u.get('modular') else set()
+        return {'comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender'} | extra
     if paso == 'refinar':
         return {'comfyui', 'nodo_hi3d', 'modelos_hi3d', 'nodo_ultratex', 'modelos_ultratex', 'blender'}
     if paso in ('vistas', 'corregir'):
@@ -420,6 +426,8 @@ def _necesita(paso, pj, cfg):
                 nec |= {'modelos_qwen'}
             if v.get('ultratex'):
                 nec |= {'comfyui', 'nodo_ultratex', 'modelos_ultratex'}
+                if isinstance(v['ultratex'], dict) and v['ultratex'].get('modular'):
+                    nec.add('nodo_ultratex_modular')
             if v.get('refinar'):
                 nec |= {'comfyui', 'nodo_hi3d', 'modelos_hi3d'}
         return nec

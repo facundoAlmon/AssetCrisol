@@ -25,6 +25,7 @@ TORCH_COMFY="torch==2.14.0 torchvision==0.29.0 torchaudio==2.11.0"
 # nodo -> "repo commit nivel": nivel completo, o flux2 (solo con --flux2)
 declare -A NODOS=(
   [ComfyUI-UltraTex]="https://github.com/visualbruno/ComfyUI-UltraTex 8137da52ed8352305cb7825b39c36a250bf2507a completo"
+  [UltraTex-ComfyUI-nodes]="https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes 8b3715605fa5f08d4de7f858d3ba8c16f94e7b0c completo"   # UltraTex Modular
   [comfyui_controlnet_aux]="https://github.com/Fannovel16/comfyui_controlnet_aux 59b1fc411ede8623b2997855b8018f0b3b6cf49f completo"
   [Aero-Ex-ComfyUI-Hi3D]="https://github.com/Aero-Ex/Aero-Ex-ComfyUI-Hi3D d1ad696c461893e55e1069bcf956e488c80d2463 completo"
   [comfyui_ipadapter_plus]="https://github.com/cubiq/ComfyUI_IPAdapter_plus a0f451a5113cf9becb0847b92884cb10cbdec0ef completo"

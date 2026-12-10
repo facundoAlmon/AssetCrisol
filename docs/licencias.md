@@ -59,6 +59,7 @@ referencia, la imagen de referencia es tuya o de quien la hizo: sus derechos tam
 | rembg (U-2-Net) | sacar el fondo (TRELLIS.2) | MIT (rembg), Apache-2.0 (U-2-Net) | sí |
 | FLUX.2 Klein base 9B | UltraTex | licencia no comercial de Black Forest Labs (el Klein 4B es Apache-2.0, pero UltraTex usa el 9B) | **no** |
 | ComfyUI-UltraTex (nodos) | UltraTex | MIT | sí |
+| UltraTex-ComfyUI-nodes (UltraTex Modular) | `malla.ultratex.modular` | GPL-3.0 (el código; las texturas no heredan la licencia) | sí |
 | LoRA y decoder de UltraTex | UltraTex | sin licencia publicada en ModelScope | (no comercial igual, por FLUX.2 Klein) |
 | DWPose (comfyui_controlnet_aux) | articulaciones | Apache-2.0 | sí |
 | DreamShaper XL Turbo | escenarios `sdxl` | CreativeML Open RAIL++-M | sí, con las restricciones de uso de la licencia |
