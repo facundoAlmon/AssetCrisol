@@ -646,8 +646,22 @@ def generar_malla(pdir, pj, nombre):
         env['TRELLIS_FONDO'] = m.get('fondo', 'u2net')  # modelo de rembg: birefnet-general recorta mejor follaje
         env['TRELLIS_MARGEN'] = str(m.get('margen') or '')  # recorte cuadrado a la máscara con margen (p. ej. 1.1)
         print(f'[malla] TRELLIS.2 (forma + textura, ~2-5 min; log: {log})')
+    elif m.get('motor') == 'vecshape':   # solo la forma: la pinta UltraTex
+        if not m.get('ultratex'):
+            salida.salir(salida.USO, '[malla] VecShape deja solo la forma, sin color: hace falta malla.ultratex para '
+                                     'pintarla')
+        cwd = CFG.get('vecshape_dir')
+        if not cwd:
+            salida.salir(salida.FALTA_INSTALAR, '[malla] VecShape no está instalado: ./instalar.sh --vecshape '
+                                                '(vecshape_dir en config.json)')
+        log = os.path.join(out, 'vecshape.log')
+        cmd = [os.path.join(cwd, 'venv', 'bin', 'python'), os.path.join(H, '2_malla', 'generar_malla_vecshape.py'),
+               img, out, str(m['caras']), str(m['seed']), str(m.get('pasos', 50)),
+               '10' if pj['_objeto'] else '100']
+        env['VECSHAPE_DIR'] = cwd
+        print(f'[malla] VecShape (forma, ~1 min; log: {log})')
     else:
-        sys.exit(f'[malla] motor desconocido: {m.get("motor")} (pixal3d | trellis2)')
+        sys.exit(f'[malla] motor desconocido: {m.get("motor")} (pixal3d | trellis2 | vecshape)')
     if cmd:
         import sello   # cada línea del log con su hora
         codigo, _ = sello.correr(cmd, log, cwd=cwd, env=env)

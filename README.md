@@ -119,7 +119,7 @@ Cada personaje con malla ocupa ~0,5-1 GB en `datos_dir`.
 | `instalar.sh` | lo que tarde en bajar ~146 GB (a 50 MB/s, ≈50 min) + ~10 min de compilar TRELLIS.2 |
 | `imagen` | ≈20 s por seed (Qwen Image Edit o Z-Image Turbo); FLUX.2 Dev ≈3,5 min |
 | `vistas` | ≈1 min (espalda y costados con Qwen) |
-| `malla` | Pixal3D ≈2 min (1 vista) o ≈3 min (4 vistas); TRELLIS.2 ≈3 min; + UltraTex ≈1-6 min; + Hi3D (`malla.refinar`) ≈3 min. Objetos con sus 3 candidatos: ≈10-15 min (el `pixal3d`, a 1024, ≈1-2 min de Pixal3D según el volumen; a 1536 tardaba 1-8) |
+| `malla` | Pixal3D ≈2 min (1 vista) o ≈3 min (4 vistas); TRELLIS.2 ≈3 min; VecShape ≈1 min; + UltraTex ≈1-6 min; + Hi3D (`malla.refinar`) ≈3 min. Objetos con sus 3 candidatos: ≈10-15 min (el `pixal3d`, a 1024, ≈1-2 min de Pixal3D según el volumen; a 1536 tardaba 1-8) |
 | `blender` | ≈1 min (rig, pesos, todas las animaciones) |
 | `iso` / `anclas` | ≈25 s / ≈3 s |
 | `texturas` | ≈5 s por imagen (DreamShaper), ≈15 s (Z-Image) |
@@ -149,8 +149,9 @@ instalarlo. Se puede volver a correr: lo que ya está se saltea, y si un paso fa
 | `--nivel completo` | por defecto: + Pixal3D, UltraTex, Hi3D, DWPose y escenarios (~146 GB) |
 | `--flux2` | + FLUX.2 Dev y ComfyUI-GGUF (~42 GB, licencia no comercial) |
 | `--kimodo` | + Kimodo, para clips de movimiento nuevos (~19 GB; corre en CPU) |
+| `--vecshape` | + VecShape, tercer motor de malla (~25 GB; ver *VecShape* en el paso 2: su licencia no vale en la UE, el Reino Unido ni Corea del Sur) |
 | `--destino DIR` | dónde van las herramientas y la caché de modelos (conviene un disco con lugar) |
-| `--solo comfyui,modelos,trellis,blender,kimodo,config` | solo esos componentes |
+| `--solo comfyui,modelos,trellis,blender,kimodo,vecshape,config` | solo esos componentes |
 
 Modelos **gated** (hay que aceptar las condiciones en su página de Hugging Face con tu cuenta): DINOv3
 (`facebook/dinov3-vitl16-pretrain-lvd1689m`, para TRELLIS.2) y, en el nivel completo, FLUX.2 Klein
@@ -302,6 +303,14 @@ y `...-mntp-supervised`. El modelo (`nvidia/Kimodo-SOMA-RP-v1.2`) va a la caché
 avisos `MISSING`/`UNEXPECTED` del LoRA al cargar son normales.
 
 </details>
+
+#### 6. VecShape (opcional)
+
+Tercer motor de malla (ver *VecShape* en el paso 2). `./instalar.sh --vecshape` (o `--solo vecshape,config`) clona
+[DreamTechAI/VecShape](https://github.com/DreamTechAI/VecShape) en un commit fijo, arma su venv (Python 3.12, torch
+2.14 con CUDA 13: driver 580 o más), baja sus pesos (~17 GB, `wushuang98/VecShape`) a `<vecshape_dir>/pesos` y DINOv2
+large y BiRefNet a la caché de `env_modelos.HF_HOME`, y completa `vecshape_dir`. No hace falta `flash-attn`:
+`generar_malla_vecshape.py` usa la atención de torch.
 
 ### Probar con los ejemplos (sin generar nada)
 
@@ -664,12 +673,13 @@ revés, espejarla). Borrar una para rehacerla. En vehículos, `vistas` hace la c
 
 ### 2. Malla (`crisol malla`)
 
-Antes de empezar le pide a ComfyUI que libere la VRAM (`POST /free`) sin cerrarlo. Hay dos motores y un repintado:
+Antes de empezar le pide a ComfyUI que libere la VRAM (`POST /free`) sin cerrarlo. Hay tres motores y un repintado:
 
 | | motor | tiempo | cuándo |
 |---|---|---|---|
 | **Pixal3D** | `"motor": "pixal3d"` (defecto de personajes) | ≈2 min con 1 vista, ≈3 min + 1 de vistas con 4 (un objeto macizo a 1536, hasta ≈8) | caras finas, ojos de verdad, estampados nítidos |
 | **TRELLIS.2** | `"motor": "trellis2"` | ≈3 min | objetos (a 512), vehículos (a 1024), alternativa general |
+| **VecShape** | `"motor": "vecshape"` (opcional: `instalar.sh --vecshape`) | ≈1 min, solo la forma (+ UltraTex) | caras fieles a la imagen de una sola vista, malla de una pieza |
 | **UltraTex** | `"ultratex": true` o un dict | ≈1-6 min | repinta la malla del motor; la mejor textura para humanoides |
 
 > [!TIP]
@@ -760,6 +770,26 @@ UltraTex la pinta. La del motor queda en `trabajo/malla/motor_sin_refinar.glb` (
 - Con la malla de Hi3D el bone heat no le da peso a ningún vértice: si el json no dice otra cosa,
   `modelo.pesos_estanca` vale 0.01 (bone heat sobre una copia estanca).
 - Probado en humanoides de Pixal3D y TRELLIS.2 y en un gato; no en vehículos (`refinar` sale con error).
+
+</details>
+
+<details>
+<summary><b>VecShape</b>: tercer motor, solo la forma (opcional)</summary>
+
+[VecShape](https://github.com/DreamTechAI/VecShape) (DreamTechAI) genera la forma desde `sin_fondo.png` en ≈1 min
+(~8 GB de VRAM), sin color: **hace falta `malla.ultratex`** para pintarla (sin eso `malla` sale con error). Corre en su
+venv (`generar_malla_vecshape.py`, log en `vecshape.log`): BiRefNet saca el fondo, VecShape arma una sola superficie
+cerrada (marching cubes) que se baja a `caras` y se sacan las migas sueltas, como en TRELLIS.2. Comparado con los otros
+(Cris, un cocinero y un gato, 2026-12): **la cara sale más fiel a la imagen** (ojos abiertos donde Pixal3D 4 vistas los
+achinaba, boca cerrada donde TRELLIS.2 la abría), conserva los bigotes del gato, el bone heat pesa todos los vértices
+sin `pesos_estanca` y `sacar_interior` casi no tiene qué sacar. Los ojos de la textura siguen dependiendo de la seed de
+UltraTex (`malla.ultratex.seeds`).
+- Parámetros: `seed`, `caras` (200000 en la plantilla de personajes) y `pasos` (50; 25 tarda la mitad y pierde poco).
+  `resolucion` no se usa (la grilla de VecShape es fija).
+- Licencia: el código y los pesos son MIT, salvo dos partes adaptadas de FlashVDM (Tencent) cuya licencia **no vale en
+  la UE, el Reino Unido ni Corea del Sur** (tampoco para usar lo que genera): por eso es opcional y nunca el motor por
+  defecto. Ver [licencias](docs/licencias.md).
+- Sin probar en vehículos ni vegetación.
 
 </details>
 
@@ -1075,7 +1105,8 @@ Las claves más usadas: `estilo`, `imagen.descripcion`, `imagen.elegida`, `malla
 | `prompt` | (opcional) `{render_personaje, render_objeto, tema, paleta, extra}`: pisa esas partes del prompt del estilo solo para este asset (`""` saca la parte; `null` o ausente, la del estilo) |
 | `imagen.seeds` | una candidata por seed |
 | `imagen.elegida` | seed elegida (o nombre de un archivo propio) |
-| `malla.motor` | `"pixal3d"` (plantilla de personajes) o `"trellis2"` |
+| `malla.motor` | `"pixal3d"` (plantilla de personajes), `"trellis2"` o `"vecshape"` (opcional, con `malla.ultratex`) |
+| `malla.pasos` | (`vecshape`, opcional) pasos de muestreo (50) |
 | `malla.caras / resolucion / textura_px / seed` | calidad del motor (ver paso 2) |
 | `malla.vistas` | (`pixal3d`) `true` = modelo de 4 vistas con espalda y costados de Qwen |
 | `malla.seed_estructura` | (`pixal3d`, opcional) seed de la estructura gruesa |

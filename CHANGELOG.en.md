@@ -27,6 +27,12 @@ the format of `personaje.json` or of the sheets (noted here).
   with Cris's rig: redo it when changing `anim.py`).
 
 ### Added
+- VecShape as a third mesh engine (`malla.motor: "vecshape"`, optional: `./instalar.sh --vecshape`, ~25 GB): the
+  shape in ~1 min (~8 GB of VRAM) from a single image, without color (it needs `malla.ultratex`). Tested on Cris, a
+  cook and a cat: a face closer to the image than Pixal3D 4 views and TRELLIS.2, a single piece, and bone heat works
+  without `pesos_estanca`. It runs in its own venv without `flash-attn` (it uses torch's attention). Part of its code
+  comes from FlashVDM (Tencent), whose license does not apply in the EU, the UK or South Korea: the license meta warns
+  about it and it is never the default engine. `doctor`, licenses and the UI (mesh candidates) know about it.
 - `malla.refinar` and `crisol refinar <n>`: Hi3D (Aero-Ex-ComfyUI-Hi3D nodes, Hi3D Open License, commercial use
   allowed) refines the engine's mesh shape before UltraTex: it comes out in one piece, without inner layers or loose
   pieces and with a face closer to the image (~3 min, ~8 GB of VRAM). It needs `malla.ultratex` (Hi3D gives no

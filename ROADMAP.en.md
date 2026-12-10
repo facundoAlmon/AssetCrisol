@@ -306,8 +306,17 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
       faces too much.
-- [ ] **VecShape** (DreamTechAI) as a third engine: a single closed mesh in ~90 s and 4.8 GB. Check the license first:
-      the original code includes FlashVDM parts (Tencent) that exclude the EU, the UK and South Korea.
+- [x] **VecShape** (DreamTechAI) as a third engine (2026-12-10): `malla.motor: "vecshape"`, optional
+      (`instalar.sh --vecshape`, ~25 GB). Tested on Cris, the cook and the cat: ~55 s and 8.2 GB per mesh, one piece,
+      faces closer to the image than Pixal3D 4 views and TRELLIS.2 (open eyes, closed mouth), keeps the whiskers; full
+      Cris (`ultratex` → `revisar`): weights without `pesos_estanca` (0 unweighted vertices), inside-out 0.2 % like the
+      current one, comparable `revision.png`. License: integrated with a warning (the user's decision); the license
+      meta warns about it. **Decided without you (to review):** (1) its own venv with a `flash_attn` shim over torch's
+      attention, not the ComfyUI node (which needs flash-attn in ComfyUI's venv, and there is no wheel for torch 2.14
+      + CUDA 13); (2) it requires `malla.ultratex` (it outputs no color) and ignores `resolucion` (candidates inherit
+      Pixal3D's); `pasos` 50; (3) it is in no recipe or template: only as a candidate or a hand-set engine; (4) it only
+      installs with driver ≥ 580 (torch cu130); (5) the Docker image does not include it. Still to test: a prop,
+      vegetation, a full quadruped, vehicles.
 - [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, pure Python; tested only on Windows) for the
       streaks between views: `bake_quality = Quality` (takes the pixels of the best camera, with the front as anchor)
       and `refine_denoise` (repaints the views from a shared texture, ~+5 min). Try it on Cris (thighs when waving and

@@ -6,8 +6,10 @@
 import { html, useState, useEffect, api, t, aviso, Icono, Chip, encolar, EntradaNumero } from '../comunes.mjs'
 
 const NOMBRE = /^[a-z0-9][a-z0-9_]{0,31}$/
-const MOTORES = [['trellis2', 'TRELLIS.2'], ['pixal3d', 'Pixal3D']]
-const RESOLUCIONES = { trellis2: [512, 1024], pixal3d: [1024, 1536] }   // Pixal3D a 512 falla; TRELLIS.2 a 1536 no entra
+const MOTORES = [['trellis2', 'TRELLIS.2'], ['pixal3d', 'Pixal3D'], ['vecshape', 'VecShape']]
+// Pixal3D a 512 falla; TRELLIS.2 a 1536 no entra; VecShape no usa la resolución (su grilla es fija)
+const RESOLUCIONES = { trellis2: [512, 1024], pixal3d: [1024, 1536], vecshape: [] }
+const SOLO_FORMA = m => m === 'vecshape'   // sin textura: lo pinta UltraTex (pipeline.generar_malla lo exige)
 // las claves de malla que escribe este editor (Ajustes las reemplaza en bloque en cada cambio)
 export const CLAVES_CANDIDATOS = ['malla.motor', 'malla.seed', 'malla.resolucion', 'malla.ultratex', 'malla.ultratex.seed', 'malla.candidatos']
 
@@ -57,6 +59,7 @@ function candidato(f, p, m, tipoAsset) {
   }
   if (cambio(f, 'tipo')) delete c.desde
   for (const k of ['motor', 'seed', 'resolucion']) {
+    if (k === 'resolucion' && SOLO_FORMA(f.motor)) continue
     if (cambio(f, k) || cambio(f, 'tipo') || (!(k in c) && f[k] !== heredado[k])) c[k] = f[k]
   }
   // Pixal3D con pocas caras sale astillado (los candidatos heredan `caras` del principal)
@@ -75,7 +78,7 @@ function aJson(filas, m, tipoAsset) {
   const patch = {}
   if (cambio(p, 'motor')) patch['malla.motor'] = p.motor
   if (cambio(p, 'seed')) patch['malla.seed'] = p.seed
-  if (cambio(p, 'resolucion') || (cambio(p, 'motor') && 'resolucion' in m)) patch['malla.resolucion'] = p.resolucion
+  if (!SOLO_FORMA(p.motor) && (cambio(p, 'resolucion') || (cambio(p, 'motor') && 'resolucion' in m))) patch['malla.resolucion'] = p.resolucion
   if (p.ut && !m.ultratex) patch['malla.ultratex'] = { seed: p.utSeed }
   else if (p.ut && cambio(p, 'utSeed')) {
     if (esDict(m.ultratex)) patch['malla.ultratex.seed'] = p.utSeed
@@ -160,19 +163,20 @@ function Fila({ d, f, filas, hechas, cambiar, quitar, sucio }) {
         : html`<label class="campo" for=${id('motor')}><span>${t('aj.motor_malla')}</span>
             <select class="entrada" id=${id('motor')} value=${f.motor} onChange=${e => {
               const motor = e.target.value
+              if (SOLO_FORMA(motor)) return cambiar({ motor, ut: true })
               const res = RESOLUCIONES[motor].includes(f.resolucion) ? f.resolucion : RESOLUCIONES[motor].at(-1)
               cambiar({ motor, resolucion: res })
             }}>${MOTORES.map(([v, n]) => html`<option value=${v}>${n}</option>`)}</select>
-            ${f.principal && html`<small>${t('cand.principal_ayuda')}</small>`}</label>
+            ${SOLO_FORMA(f.motor) ? html`<small>${t('cand.vecshape_ayuda')}</small>` : f.principal && html`<small>${t('cand.principal_ayuda')}</small>`}</label>
           <label class="campo" for=${id('seed')}><span>${t('aj.seed_malla')}</span>
             <${EntradaNumero} id=${id('seed')} step="1" valor=${f.seed} vacio=${0} cambiar=${n => cambiar({ seed: n })} /></label>
-          <label class="campo" for=${id('res')}><span>${t('cand.resolucion')}</span>
+          ${!SOLO_FORMA(f.motor) && html`<label class="campo" for=${id('res')}><span>${t('cand.resolucion')}</span>
             <select class="entrada" id=${id('res')} value=${f.resolucion} onChange=${e => cambiar({ resolucion: Number(e.target.value) })}>
               ${[...new Set([...RESOLUCIONES[f.motor], f.resolucion])].sort((a, b) => a - b).map(r => html`<option value=${r}>${r}</option>`)}
             </select>
             ${!RESOLUCIONES[f.motor].includes(f.resolucion) ? html`<small style="color:var(--error)">${t(f.motor === 'pixal3d' ? 'cand.res_pixal_baja' : 'cand.res_trellis_alta')}</small>`
-              : !f.principal && f.ini && f.orig && !('resolucion' in f.orig) && !cambio(f, 'resolucion') ? html`<small>${t('cand.res_hereda')}</small>` : ''}</label>`}
-      ${f.tipo === 'motor' && html`<label class="casilla"><input type="checkbox" checked=${f.ut} onChange=${e => cambiar({ ut: e.target.checked })} />${t('cand.con_ultratex')}</label>`}
+              : !f.principal && f.ini && f.orig && !('resolucion' in f.orig) && !cambio(f, 'resolucion') ? html`<small>${t('cand.res_hereda')}</small>` : ''}</label>`}`}
+      ${f.tipo === 'motor' && html`<label class="casilla"><input type="checkbox" checked=${f.ut} disabled=${SOLO_FORMA(f.motor)} onChange=${e => cambiar({ ut: e.target.checked })} />${t('cand.con_ultratex')}</label>`}
       ${(f.tipo === 'ultratex' || f.ut) && html`<label class="campo" for=${id('ut')}><span>${t('aj.seed_ultratex')}</span>
         <${EntradaNumero} id=${id('ut')} step="1" valor=${f.utSeed} vacio=${0} cambiar=${n => cambiar({ utSeed: n })} /></label>`}
     </div>
@@ -201,7 +205,7 @@ export function Candidatos({ d, onCambio }) {
     const p = fs[0]
     const f = tipo === 'ultratex'
       ? { id: 'c' + ++ids, nombre: nombreLibre(fs, 'ultratex'), tipo, desde: nombreDe(p), motor: p.motor, seed: p.seed, resolucion: p.resolucion, ut: true, utSeed: 1 }
-      : { id: 'c' + ++ids, nombre: nombreLibre(fs, tipo), tipo: 'motor', motor: tipo, seed: 1, ut: false, utSeed: 1,
+      : { id: 'c' + ++ids, nombre: nombreLibre(fs, tipo), tipo: 'motor', motor: tipo, seed: 1, ut: SOLO_FORMA(tipo), utSeed: 1,
           resolucion: tipo === p.motor ? p.resolucion : resolucionPorDefecto(tipo, d.tipo) }
     return [...fs, f]
   })
@@ -212,6 +216,7 @@ export function Candidatos({ d, onCambio }) {
     <div class="botones-cand">
       <button class="boton chico" onClick=${() => agregar('trellis2')}><${Icono} n="nuevo" />${t('cand.agregar_trellis')}</button>
       <button class="boton chico" onClick=${() => agregar('pixal3d')}><${Icono} n="nuevo" />${t('cand.agregar_pixal')}</button>
+      <button class="boton chico" onClick=${() => agregar('vecshape')}><${Icono} n="nuevo" />${t('cand.agregar_vecshape')}</button>
       <button class="boton chico" onClick=${() => agregar('ultratex')}><${Icono} n="nuevo" />${t('cand.agregar_ultratex')}</button>
     </div>
     ${filas.length > 1 && html`<small>${t('cand.al_guardar')}</small>`}

@@ -80,6 +80,7 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
 ## Mapa del código
 
 `herramientas/` por paso. Intérprete: python3 del sistema salvo `generar_malla_trellis.py` (venv TRELLIS.2),
+`generar_malla_vecshape.py` (venv VecShape, `vecshape_dir`),
 `generar_movimiento.py` (venv Kimodo) y `blender_main`/`rig_lib`/`anim`/`kimodo_clip`/`vehiculo`/`luz_pintada`/`diezmar`
 (Blender).
 - `0_entorno/doctor.py` (`crisol doctor [--json]`): revisa config, rutas, venvs, nodos, modelos y GPU; corre antes
@@ -106,6 +107,8 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
   (venv TRELLIS.2; se relanza con `os.execv` tras un OOM), `retexturizar_ultratex.py` (`limpia.glb` + `sin_fondo.png`
   → `modelo.glb`; el del motor queda en `modelo_motor.glb`; `espalda`/`costados` con las vistas de Qwen; al final
   `sacar_luz` → `luz_pintada.py` en Blender, y `reemplazar_color_base` cambia solo la imagen del GLB),
+  `generar_malla_vecshape.py` (`malla.motor: "vecshape"`, opcional: `instalar.sh --vecshape`; solo forma, exige
+  `malla.ultratex`; sin flash-attn: shim con SDPA; licencia de FlashVDM con regiones, nunca por defecto),
   `refinar_hi3d.py` (`malla.refinar`/`crisol refinar`, entre el motor y UltraTex: Hi3D en ComfyUI → `diezmar.py` en
   Blender → `modelo_motor.glb`; la del motor en `motor_sin_refinar.glb`).
 - `3_blender/`: `blender_main.py` (`construir` también exporta `trabajo/animado.glb` + `animado.json` para el visor 3D

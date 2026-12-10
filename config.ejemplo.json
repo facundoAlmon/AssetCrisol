@@ -9,6 +9,8 @@
   "trellis2_dir": "/ruta/a/TRELLIS.2",
   "kimodo_dir": "/ruta/a/kimodo",
   "_kimodo_dir": "Kimodo (NVIDIA) para clips de movimiento: ver README > Animaciones: dos métodos",
+  "vecshape_dir": "/ruta/a/VecShape",
+  "_vecshape_dir": "VecShape (opcional, tercer motor de malla: malla.motor \"vecshape\"): ./instalar.sh --vecshape",
   "env_modelos": {
     "HF_HOME": "/ruta/a/.hf-cache",
     "U2NET_HOME": "/ruta/a/.u2net"

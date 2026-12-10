@@ -234,7 +234,7 @@ function Decision({ d, dec, recargar, listo }) {
 
 // los candidatos de malla: una tarjeta por candidato (el principal y los de malla.candidatos) con sus vistas (todas
 // las tarjetas en la misma vista, a elegir arriba), cómo se hace, si ya está generado y su visor 3D en la tarjeta
-const MOTOR = { trellis2: 'TRELLIS.2', pixal3d: 'Pixal3D' }
+const MOTOR = { trellis2: 'TRELLIS.2', pixal3d: 'Pixal3D', vecshape: 'VecShape' }
 
 function comoSeHace(o) {
   const ut = o.ultratex != null ? t('decidir.cand_ultratex', { s: o.ultratex }) : null

@@ -7,6 +7,7 @@
 #   ./instalar.sh --nivel minimo         Qwen + Z-Image + TRELLIS.2 + Blender (sin Pixal3D, UltraTex ni escenarios)
 #   ./instalar.sh --destino /disco/grande --flux2 --solo modelos
 #   ./instalar.sh --kimodo               también Kimodo (crisol movimiento, en CPU; +~19 GB)
+#   ./instalar.sh --vecshape             también VecShape (tercer motor de malla; +~25 GB; licencia con regiones)
 #   ./instalar.sh --plan                 muestra qué haría, sin hacer nada
 #
 # Si config.json ya apunta a un ComfyUI, TRELLIS.2 o Blender existentes, los usa: no toca su código ni su venv,
@@ -52,6 +53,13 @@ KIMODO_MODELO=nvidia/Kimodo-SOMA-RP-v1.2                        # a la caché de
 # tiene los mismos pesos que meta-llama (gated) y la misma licencia
 KIMODO_LLAMA=NousResearch/Meta-Llama-3-8B-Instruct
 KIMODO_LLM2VEC="McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp McGill-NLP/LLM2Vec-Meta-Llama-3-8B-Instruct-mntp-supervised"
+VECSHAPE_REPO=https://github.com/DreamTechAI/VecShape.git
+VECSHAPE_COMMIT=d92b1cb522ff1b5979ffd671cdbc343807f21bc4
+VECSHAPE_TORCH="torch==2.14.1 torchvision==0.29.1"                # cu130: driver 580 o más
+# sus dependencias sin flash-attn (sin rueda para torch 2.14 + CUDA 13): generar_malla_vecshape.py usa la atención de torch
+VECSHAPE_DEPS="transformers==4.57.3 huggingface-hub safetensors numpy pillow opencv-python-headless scikit-image<0.27 trimesh pyfqmr timm kornia einops tqdm"
+VECSHAPE_MODELO=wushuang98/VecShape                            # ~17 GB, a <vecshape_dir>/pesos
+VECSHAPE_HF="facebook/dinov2-large ZhengPeng7/BiRefNet"         # a la caché de Hugging Face (HF_HOME)
 
 # Modelos de ComfyUI: nivel | carpeta en models/ | nombre final | repo (hf: Hugging Face, ms: ModelScope) | archivo.
 # Los nombres finales son los que esperan doctor.py y config.ejemplo.json (modelos_imagen).
@@ -95,7 +103,7 @@ GATED_MINIMO="facebook/dinov3-vitl16-pretrain-lvd1689m"
 GATED_COMPLETO="black-forest-labs/FLUX.2-klein-base-9b-fp8"
 
 # --- argumentos --------------------------------------------------------------------------------------------------
-NIVEL=completo; DESTINO=$HOME/assetcrisol-herramientas; FLUX2=0; KIMODO=0; PLAN=0; SOLO=""
+NIVEL=completo; DESTINO=$HOME/assetcrisol-herramientas; FLUX2=0; KIMODO=0; VECSHAPE=0; PLAN=0; SOLO=""
 ayuda() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; cat <<EOF
 
 Opciones:
@@ -105,8 +113,10 @@ Opciones:
   --flux2                   también FLUX.2 Dev (+ ComfyUI-GGUF, ~42 GB; licencia no comercial; opcional)
   --kimodo                  también Kimodo, para clips de movimiento nuevos (crisol movimiento, en CPU; ~19 GB;
                             opcional: los clips incluidos se leen sin él)
+  --vecshape                también VecShape, tercer motor de malla (malla.motor "vecshape"; ~25 GB; parte de su
+                            código tiene una licencia de Tencent que no vale en la UE, el Reino Unido ni Corea del Sur)
   --solo a,b                solo esos componentes: comfyui, modelos (también los pesos de TRELLIS.2), trellis,
-                            blender, kimodo, config
+                            blender, kimodo, vecshape, config
   --plan                    mostrar qué se haría, sin instalar ni bajar nada
 EOF
 }
@@ -116,6 +126,7 @@ while [ $# -gt 0 ]; do
     --destino) DESTINO=$2; shift 2 ;;
     --flux2) FLUX2=1; shift ;;
     --kimodo) KIMODO=1; shift ;;
+    --vecshape) VECSHAPE=1; shift ;;
     --solo) SOLO=",$2,"; shift 2 ;;
     --plan) PLAN=1; shift ;;
     -h|--help) ayuda; exit 0 ;;
@@ -136,6 +147,7 @@ morir() { error "$*"; exit 1; }
 hacer() { if [ $PLAN = 1 ]; then info "[plan] $*"; else "$@"; fi; }
 toca() { [ -z "$SOLO" ] || [[ $SOLO == *",$1,"* ]]; }
 [[ $SOLO == *",kimodo,"* ]] && KIMODO=1   # Kimodo es opcional: solo con --kimodo o --solo kimodo
+[[ $SOLO == *",vecshape,"* ]] && VECSHAPE=1   # ídem VecShape
 incluye() {   # incluye <nivel de un ítem>: si entra en lo pedido
   case $1 in minimo) return 0 ;; completo) [ $NIVEL = completo ] ;; flux2) [ $FLUX2 = 1 ] ;; *) return 1 ;; esac
 }
@@ -158,16 +170,19 @@ hfpy() { HF_HOME=$HF_HOME_DIR uv run --quiet --no-project --with "$HF_HUB" pytho
 
 # --- rutas: las de config.json si existen, si no las de --destino ----------------------------------------------
 COMFY=$(cfg comfyui_dir); TRELLIS=$(cfg trellis2_dir); BLENDER=$(cfg blender); HF_HOME_DIR=$(cfg env_modelos.HF_HOME)
-KIMODO_DIR=$(cfg kimodo_dir)
+KIMODO_DIR=$(cfg kimodo_dir); VECSHAPE_DIR=$(cfg vecshape_dir)
 U2NET_DIR=$(cfg env_modelos.U2NET_HOME)
-COMFY_AJENO=0; TRELLIS_AJENO=0; KIMODO_AJENO=0
+COMFY_AJENO=0; TRELLIS_AJENO=0; KIMODO_AJENO=0; VECSHAPE_AJENO=0
 if [ -n "$COMFY" ] && [ -d "$COMFY" ] && [ ! -f "$COMFY/.assetcrisol" ]; then COMFY_AJENO=1; fi
 if [ -n "$TRELLIS" ] && [ -d "$TRELLIS" ] && [ ! -f "$TRELLIS/.assetcrisol" ]; then TRELLIS_AJENO=1; fi
 if [ -n "$KIMODO_DIR" ] && [ -d "$KIMODO_DIR" ] && [ ! -f "$KIMODO_DIR/.assetcrisol" ]; then KIMODO_AJENO=1; fi
+# ajeno = con un venv que no puso este script (la carpeta sola puede tener los pesos ya bajados)
+if [ -n "$VECSHAPE_DIR" ] && [ -d "$VECSHAPE_DIR/venv" ] && [ ! -f "$VECSHAPE_DIR/.assetcrisol" ]; then VECSHAPE_AJENO=1; fi
 [ -n "$COMFY" ] || COMFY=$DESTINO/ComfyUI
 [ -n "$TRELLIS" ] || TRELLIS=$DESTINO/TRELLIS.2
 [ -n "$BLENDER" ] || BLENDER=$DESTINO/blender-$BLENDER_VERSION-linux-x64/blender
 [ -n "$KIMODO_DIR" ] || KIMODO_DIR=$DESTINO/kimodo
+[ -n "$VECSHAPE_DIR" ] || VECSHAPE_DIR=$DESTINO/VecShape
 [ -n "$HF_HOME_DIR" ] || HF_HOME_DIR=$DESTINO/hf-cache
 [ -n "$U2NET_DIR" ] || U2NET_DIR=$DESTINO/u2net
 
@@ -203,6 +218,7 @@ existe=$DESTINO; while [ ! -d "$existe" ]; do existe=$(dirname "$existe"); done 
 LIBRE=$(df -BG --output=avail "$existe" | tail -1 | tr -dc 0-9)
 NECESITA=$([ $NIVEL = completo ] && echo 146 || echo 90); [ $FLUX2 = 1 ] && NECESITA=$((NECESITA + 42))
 [ $KIMODO = 1 ] && NECESITA=$((NECESITA + 20))
+[ $VECSHAPE = 1 ] && NECESITA=$((NECESITA + 25))
 if [ -d "$COMFY" ] && [ -d "$TRELLIS" ] && [ -x "$BLENDER" ]; then
   # ya instalado: lo que falte (un nodo, un modelo) se lista abajo; los ~$NECESITA GB son de una instalación nueva
   ok "$DESTINO (${LIBRE:-?} GB libres; ComfyUI, TRELLIS.2 y Blender ya están)"
@@ -442,15 +458,52 @@ EOF
   else info "bajando $KIMODO_MODELO..."; hf download "$KIMODO_MODELO" >/dev/null; ok "pesos $KIMODO_MODELO"; fi
 fi
 
+# --- 7b. VecShape (opcional) ---------------------------------------------------------------------------------------
+if [ $VECSHAPE = 1 ] && toca vecshape; then
+  titulo "VecShape ($VECSHAPE_DIR)"
+  if [ $VECSHAPE_AJENO = 1 ]; then
+    info "ya instalado (no lo puso este script): no se toca"
+  elif [ -f "$VECSHAPE_DIR/.assetcrisol" ] && grep -qx "$VECSHAPE_COMMIT" "$VECSHAPE_DIR/.assetcrisol"; then
+    ok "ya instalado ($VECSHAPE_COMMIT)"
+  elif [ "${TORCH_INDEX##*/}" != cu130 ]; then
+    aviso "VecShape usa torch con CUDA 13 (driver 580 o más): no se instala"
+  else
+    [ -d "$VECSHAPE_DIR/src/.git" ] || clonar "$VECSHAPE_REPO" "$VECSHAPE_COMMIT" "$VECSHAPE_DIR/src"
+    hacer git -C "$VECSHAPE_DIR/src" -c advice.detachedHead=false checkout --quiet "$VECSHAPE_COMMIT"
+    PY=$VECSHAPE_DIR/venv/bin/python
+    [ -x "$PY" ] || hacer uv venv --quiet -p 3.12 --python-preference only-managed "$VECSHAPE_DIR/venv"
+    hacer uv pip install --quiet -p "$PY" $VECSHAPE_TORCH --index-url "$TORCH_INDEX"
+    hacer uv pip install --quiet -p "$PY" $VECSHAPE_DEPS
+    hacer uv pip install --quiet -p "$PY" --no-deps -e "$VECSHAPE_DIR/src"
+    [ $PLAN = 1 ] || echo "$VECSHAPE_COMMIT" > "$VECSHAPE_DIR/.assetcrisol"
+    ok "VecShape $VECSHAPE_COMMIT"
+  fi
+  if [ $VECSHAPE_AJENO = 0 ]; then
+    if [ -f "$VECSHAPE_DIR/pesos/.completo" ]; then ok "pesos $VECSHAPE_MODELO"
+    elif [ $PLAN = 1 ]; then info "[plan] bajar $VECSHAPE_MODELO a $VECSHAPE_DIR/pesos (~17 GB)"
+    else
+      info "bajando $VECSHAPE_MODELO (~17 GB)..."
+      hf download "$VECSHAPE_MODELO" --local-dir "$VECSHAPE_DIR/pesos" >/dev/null && touch "$VECSHAPE_DIR/pesos/.completo"
+      ok "pesos $VECSHAPE_MODELO"
+    fi
+    for r in $VECSHAPE_HF; do
+      if [ -d "$HF_HOME_DIR/hub/models--${r//\//--}/snapshots" ]; then ok "pesos $r"
+      elif [ $PLAN = 1 ]; then info "[plan] bajar $r a $HF_HOME_DIR"
+      else info "bajando $r..."; hf download "$r" >/dev/null; ok "pesos $r"; fi
+    done
+  fi
+fi
+
 # --- 8. config.json ------------------------------------------------------------------------------------------------
 if toca config; then
   titulo "Config ($CONFIG)"
   # completa solo lo que falta o sigue con /ruta/a...: lo que el usuario ya puso no se pisa. Con --plan, solo dice
   # qué cambiaría
   python3 - "$CONFIG" "$RAIZ/config.ejemplo.json" "$COMFY" "$TRELLIS" "$BLENDER" "$HF_HOME_DIR" "$U2NET_DIR" "$FLUX2" \
-    "$([ -x "$KIMODO_DIR/venv/bin/python" ] && echo "$KIMODO_DIR")" "$PLAN" <<'EOF'
+    "$([ -x "$KIMODO_DIR/venv/bin/python" ] && echo "$KIMODO_DIR")" "$PLAN" \
+    "$([ -x "$VECSHAPE_DIR/venv/bin/python" ] && echo "$VECSHAPE_DIR")" <<'EOF'
 import json, os, sys
-ruta, ejemplo, comfy, trellis, blender, hf, u2net, flux2, kimodo, plan = sys.argv[1:]
+ruta, ejemplo, comfy, trellis, blender, hf, u2net, flux2, kimodo, plan, vecshape = sys.argv[1:]
 cfg = json.load(open(ruta if os.path.exists(ruta) else ejemplo))
 vacio = lambda v: not v or (isinstance(v, str) and v.startswith('/ruta/a'))
 cambios = []
@@ -470,7 +523,9 @@ poner(env, 'HF_HOME', hf, 'env_modelos.HF_HOME')
 poner(env, 'U2NET_HOME', u2net, 'env_modelos.U2NET_HOME')
 if kimodo:
     poner(cfg, 'kimodo_dir', kimodo, 'kimodo_dir')
-for k in ('kimodo_dir', 'godot'):   # opcionales que este script no instala: sin el placeholder, doctor avisa
+if vecshape:
+    poner(cfg, 'vecshape_dir', vecshape, 'vecshape_dir')
+for k in ('kimodo_dir', 'vecshape_dir', 'godot'):   # opcionales que este script no instala: sin el placeholder, doctor avisa
     if vacio(cfg.get(k)) and k in cfg:
         cfg.pop(k)
         cambios.append(f'{k}: sin instalar (opcional)')
@@ -500,5 +555,6 @@ cat <<EOF
 La caché de paquetes se puede borrar: UV_CACHE_DIR=$UV_CACHE_DIR uv cache clean
 Listo. Probar sin generar nada:  cp -r ejemplos/* <datos_dir>/ && crisol blender cris && crisol sprites cris
 Comando corto: ln -s "$RAIZ/crisol" ~/.local/bin/crisol   (README > Instalación)
-Opcional: Kimodo con ./instalar.sh --kimodo (crisol movimiento); Godot 4 a mano (godot --instalar): ver README.
+Opcional: Kimodo con ./instalar.sh --kimodo (crisol movimiento), VecShape con --vecshape (tercer motor de malla);
+Godot 4 a mano (godot --instalar): ver README.
 EOF

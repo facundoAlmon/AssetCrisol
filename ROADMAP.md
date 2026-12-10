@@ -296,8 +296,16 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).
       Solo si Hi3D cambia demasiado las caras.
-- [ ] **VecShape** (DreamTechAI) como tercer motor: una sola malla cerrada en ~90 s y 4,8 GB. Revisar antes la
-      licencia: el código original incluye partes de FlashVDM (Tencent) que excluyen UE, Reino Unido y Corea del Sur.
+- [x] **VecShape** (DreamTechAI) como tercer motor (2026-12-10): `malla.motor: "vecshape"`, opcional
+      (`instalar.sh --vecshape`, ~25 GB). Prueba en Cris, el cocinero y el gato: ~55 s y 8,2 GB por malla, una pieza,
+      caras más fieles a la imagen que Pixal3D 4 vistas y TRELLIS.2 (ojos abiertos, boca cerrada), conserva los bigotes;
+      Cris completa (`ultratex` → `revisar`): pesos sin `pesos_estanca` (0 vértices sin peso), revés 0,2 % igual que la
+      actual, `revision.png` pareja. Licencia: integrado con aviso (decisión del usuario); el meta de licencias lo avisa.
+      **Decidido sin vos (revisar):** (1) su venv propio con un shim de `flash_attn` sobre la atención de torch, no el
+      nodo de ComfyUI (pide flash-attn en el venv de ComfyUI y no hay rueda para torch 2.14 + CUDA 13); (2) exige
+      `malla.ultratex` (sale sin color) y no usa `resolucion` (los candidatos heredan la de Pixal3D); `pasos` 50; (3) no
+      entra en ninguna receta ni plantilla: solo como candidato o motor a mano; (4) solo se instala con driver ≥ 580
+      (torch cu130); (5) la imagen Docker no lo trae. Falta: un objeto, vegetación, un cuadrúpedo completo, vehículos.
 - [ ] **UltraTex Modular** (Mstafa-awad/UltraTex-ComfyUI-nodes, GPL-3.0, Python puro; probado solo en Windows) para
       las rayas entre vistas: `bake_quality = Quality` (toma los píxeles de la mejor cámara, el frente de ancla) y
       `refine_denoise` (repinta las vistas desde una textura compartida, ~+5 min). Probar en Cris (muslos al saludar

@@ -286,6 +286,27 @@ def trellis(R, cfg):
     R.tiene['trellis2'] = ok_tf and ok_hf and R.tiene['rembg']
 
 
+HF_VECSHAPE = ('facebook/dinov2-large', 'ZhengPeng7/BiRefNet')
+
+
+def vecshape(R, cfg):
+    """VecShape (opcional, `instalar.sh --vecshape`): el venv, sus pesos y DINOv2/BiRefNet en la caché de HF."""
+    G = 'Herramientas'
+    vd = cfg.get('vecshape_dir')
+    if not vd or placeholder(vd):
+        R.tiene['vecshape'] = False
+        R.anotar(G, 'VecShape (opcional)', AVISO, 'sin instalar', 'solo para malla.motor "vecshape": ./instalar.sh --vecshape')
+        return
+    hf = cfg.get('env_modelos', {}).get('HF_HOME') or os.path.expanduser('~/.cache/huggingface')
+    faltan = [] if os.path.exists(os.path.join(vd, 'venv', 'bin', 'python')) else ['venv']
+    if not os.path.isfile(os.path.join(vd, 'pesos', 'model_index.json')) and not os.path.isdir(
+            os.path.join(hf, 'hub', 'models--wushuang98--VecShape')):
+        faltan.append('pesos')
+    faltan += [r for r in HF_VECSHAPE if not os.path.isdir(os.path.join(hf, 'hub', 'models--' + r.replace('/', '--')))]
+    R.tiene['vecshape'] = R.anotar(G, 'VecShape (opcional)', OK if not faltan else FALTA,
+                                   vd if not faltan else 'faltan ' + ', '.join(faltan), './instalar.sh --vecshape')
+
+
 # pasos -> lo que necesitan: listas de alternativas (basta una) de capacidades que tienen que estar todas
 PASOS = [
     ('nuevo, metodo, clip', [['pillow']], ''),
@@ -295,6 +316,8 @@ PASOS = [
     ('vistas, corregir', [['comfyui', 'modelos_qwen']], 'Qwen Image Edit'),
     ('malla (TRELLIS.2)', [['trellis2', 'blender']], 'TRELLIS.2 con sus pesos'),
     ('malla (Pixal3D)', [['comfyui', 'pixal3d_nodos', 'modelos_pixal3d', 'blender']], 'nodos y modelos de Pixal3D'),
+    ('malla (VecShape)', [['vecshape', 'comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']],
+     'VecShape (instalar.sh --vecshape) y UltraTex'),
     ('ultratex', [['comfyui', 'nodo_ultratex', 'modelos_ultratex', 'blender']], 'ComfyUI-UltraTex + FLUX.2 Klein'),
     ('refinar (Hi3D)', [['comfyui', 'nodo_hi3d', 'modelos_hi3d', 'nodo_ultratex', 'modelos_ultratex', 'blender']],
      'Aero-Ex-ComfyUI-Hi3D + sus pesos (y UltraTex)'),
@@ -335,6 +358,7 @@ def main(ruta_config, args):
     cfg = config(R, ruta_config)
     if cfg:
         herramientas(R, cfg)
+        vecshape(R, cfg)
         comfyui(R, cfg)
         trellis(R, cfg)
     ps = pasos(R)
@@ -388,6 +412,8 @@ def _necesita(paso, pj, cfg):
         for v in variantes:
             if v.get('motor', 'trellis2') == 'pixal3d':
                 nec |= {'comfyui', 'pixal3d_nodos', 'modelos_pixal3d'}
+            elif v.get('motor') == 'vecshape':
+                nec.add('vecshape')
             elif not v.get('desde'):
                 nec.add('trellis2')
             if v.get('vistas') and v.get('motor') == 'pixal3d':
@@ -427,6 +453,8 @@ def _items_de(R, cap):
         return de('ComfyUI', 'nodos de Pixal3D')
     if cap == 'trellis2':
         return de('TRELLIS.2')
+    if cap == 'vecshape':
+        return de('Herramientas', 'VecShape (opcional)')
     return de('Herramientas', {'blender': 'Blender', 'kimodo': 'Kimodo (opcional)', 'godot': 'Godot (opcional)'}[cap])
 
 
@@ -449,6 +477,8 @@ def revisar_paso(cfg, paso, pj, instalar=False):
         comfyui(R, cfg)
     if 'trellis2' in nec:
         trellis(R, cfg)
+    if 'vecshape' in nec:
+        vecshape(R, cfg)
     faltan, vistos = [], set()
     for cap in sorted(c for c in nec if not R.tiene.get(c)):
         if cap != 'comfyui' and cap.startswith(('modelos_', 'nodo_', 'pixal3d')) and not R.tiene.get('comfyui'):

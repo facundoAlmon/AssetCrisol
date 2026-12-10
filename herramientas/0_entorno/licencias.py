@@ -9,6 +9,8 @@ MODELOS = {
     'flux2': ('FLUX.2 Dev', 'FLUX.2 [dev] Non-Commercial License', False),
     'trellis2': ('TRELLIS.2', 'MIT (+ DINOv3 License)', True),
     'pixal3d': ('Pixal3D', 'MIT (+ DINOv3 License)', True),
+    'vecshape': ('VecShape', 'MIT + Tencent Hunyuan FlashVDM Community License (fuera de la UE, el Reino Unido y Corea '
+                 'del Sur)', True),
     'hi3d': ('Hi3D (refinar la malla)', 'Hi3D Open License 1.0', True),
     'ultratex': ('UltraTex (FLUX.2 Klein base 9B)', 'licencia no comercial de Black Forest Labs', False),
     'dwpose': ('DWPose', 'Apache-2.0', True),
@@ -71,6 +73,8 @@ def del_asset(pj, cfg):
     modelos = [dict(zip(('nombre', 'licencia', 'comercial'), MODELOS[k])) for k in ks if k in MODELOS]
     no = [x['nombre'] for x in modelos if not x['comercial']]
     nota = (f'no comercial por {", ".join(no)}' if no else 'los modelos permiten uso comercial')
+    if 'vecshape' in ks:   # comercial sí, pero la licencia de FlashVDM no vale en esos territorios (ni sus salidas)
+        nota += '; VecShape: no se puede usar en la UE, el Reino Unido ni Corea del Sur'
     if pj.get('imagen', {}).get('referencia'):
         nota += '; la referencia es de quien la puso: sus derechos también cuentan'
     return {'comercial': not no, 'modelos': modelos, 'nota': nota + ' (guía, no asesoramiento legal)', 'detalle': DOC}

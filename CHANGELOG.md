@@ -25,6 +25,12 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
   `herramientas/3_blender/procedurales.py` con el rig de Cris: rehacerlo al cambiar `anim.py`).
 
 ### Agregado
+- VecShape como tercer motor de malla (`malla.motor: "vecshape"`, opcional: `./instalar.sh --vecshape`, ~25 GB): la
+  forma en ≈1 min (~8 GB de VRAM) desde una sola imagen, sin color (necesita `malla.ultratex`). Probado en Cris, un
+  cocinero y un gato: la cara más fiel a la imagen que Pixal3D 4 vistas y TRELLIS.2, una sola pieza y el bone heat
+  anda sin `pesos_estanca`. Corre en su venv sin `flash-attn` (usa la atención de torch). Parte de su código es de
+  FlashVDM (Tencent), cuya licencia no vale en la UE, el Reino Unido ni Corea del Sur: el meta de licencias lo avisa
+  y nunca es el motor por defecto. `doctor`, licencias y la UI (candidatos de malla) lo conocen.
 - `malla.refinar` y `crisol refinar <n>`: Hi3D (nodos Aero-Ex-ComfyUI-Hi3D, Hi3D Open License, uso comercial
   permitido) afina la forma de la malla del motor antes de UltraTex: sale de una pieza, sin capas internas ni piezas
   sueltas y con la cara más fiel a la imagen (~3 min, ~8 GB de VRAM). Necesita `malla.ultratex` (Hi3D no da color);
