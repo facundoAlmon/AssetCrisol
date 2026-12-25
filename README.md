@@ -194,6 +194,7 @@ arreglarlo y qué pasos quedan deshabilitados. `crisol --help` lista los pasos.
 | `env_modelos` | variables de entorno para las cachés de modelos (`HF_HOME`, `U2NET_HOME`...) |
 | `blender`, `godot` | ejecutables |
 | `vram_gb` | (opcional) la VRAM a suponer en vez de la que dice `nvidia-smi`: con menos de 16 GB, la malla sin `malla.resolucion` arranca más abajo |
+| `gpu_ignorar` | (opcional) programas que viven en la GPU y no son una generación (p. ej. un reconocimiento de voz): lista de textos de su línea de comandos, `["whisper"]`. Sin eso, los pasos de GPU esperan a que terminen |
 | `modelos_imagen` | nombres de archivo de los modelos de imagen dentro de `ComfyUI/models`: Qwen Image Edit (`qwen_*`), Z-Image Turbo (`zimage_unet`, `zimage_clip`, `zimage_vae`; si están, es el motor sin referencia por defecto) y FLUX.2 Dev (`flux_*`). Ver `config.ejemplo.json` |
 
 En vez de `config.json` en el repo se puede usar otro archivo con la variable `ASSETCRISOL_CONFIG=/ruta/config.json`

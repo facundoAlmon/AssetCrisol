@@ -2,7 +2,9 @@
 # texturas) se mira si la GPU está ocupada y se espera (o se sale con GPU_OCUPADA). Ocupada =
 #  - otro `crisol` de esta PC con un paso de GPU en curso (candado en el temporal del sistema),
 #  - la cola de ComfyUI con trabajos (corriendo o pendientes), o
-#  - un proceso CUDA que no sea el servidor de ComfyUI, Blender ni Godot (TRELLIS.2, otro programa...).
+#  - un proceso CUDA que no sea el servidor de ComfyUI, Blender ni Godot (TRELLIS.2, otro programa...), ni uno de
+#    `gpu_ignorar` de la config (textos de su línea de comandos: un servicio que vive en la GPU, como un reconocimiento
+#    de voz; sin eso el paso esperaba para siempre).
 # ComfyUI con la cola vacía no cuenta aunque tenga modelos cargados: `malla` los descarga con POST /free.
 # Al cortar el paso (SIGTERM de `crisol ui` al cancelar, o Ctrl+C) se vacía la cola de ComfyUI: lo que tiene es de
 # este paso (estaba vacía al reservar y los demás esperan), y sin eso seguía generando con el paso ya muerto.
@@ -46,6 +48,8 @@ def _procesos_cuda(cfg):
     except (OSError, subprocess.TimeoutExpired):
         return []
     comfy = os.path.realpath(cfg.get('comfyui_dir') or '/nonexistent')
+    ignorar = cfg.get('gpu_ignorar') or []
+    ignorar = [t for t in ([ignorar] if isinstance(ignorar, str) else ignorar) if t]
     ajenos = []
     for linea in r.stdout.strip().splitlines():
         partes = [x.strip() for x in linea.split(',')]
@@ -56,6 +60,8 @@ def _procesos_cuda(cfg):
         if pid == os.getpid() or os.path.basename(nombre).lower().startswith(NO_CUENTAN):
             continue
         if 'main.py' in cmd and (nombre.startswith(comfy) or _cwd(pid).startswith(comfy)):   # el servidor: cuenta su cola
+            continue
+        if any(t in cmd for t in ignorar):
             continue
         que = 'TRELLIS.2 (una malla)' if 'generar_malla_trellis' in cmd else os.path.basename(nombre)
         ajenos.append((pid, f'{que}, pid {pid}, {mem}'))
@@ -146,7 +152,8 @@ def reservar(cfg, paso, esperar=True, cada=15):
             salir(GPU_OCUPADA, f'[{paso}] GPU ocupada: {motivo}')
         if motivo != anterior:
             print(f'[gpu] ocupada ({motivo}): espero antes de `{paso}` (Ctrl+C para cortar; '
-                  f'--sin-esperar sale con código {GPU_OCUPADA})', flush=True)
+                  f'--sin-esperar sale con código {GPU_OCUPADA}; si es un programa que vive en la GPU, sumarlo a '
+                  '`gpu_ignorar` en config.json)', flush=True)
             anterior = motivo
         time.sleep(cada)
 

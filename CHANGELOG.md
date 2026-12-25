@@ -7,6 +7,10 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 
 ## [Sin publicar]
 
+### Agregado
+- `gpu_ignorar` en `config.json`: programas que viven en la GPU (un reconocimiento de voz, por ejemplo) y no cuentan
+  como una generación en curso. Sin eso, los pasos de GPU los esperaban para siempre; el aviso de espera ahora lo dice.
+
 ## [0.5.0] - 2026-12-25
 
 Más control sobre cada paso y más opciones para la malla: corregir una candidata con un pedido, elegir la cara entre

@@ -200,6 +200,7 @@ missing, how to fix it and which steps are disabled. `crisol --help` lists the s
 | `env_modelos` | environment variables for the model caches (`HF_HOME`, `U2NET_HOME`...) |
 | `blender`, `godot` | executables |
 | `vram_gb` | (optional) the VRAM to assume instead of what `nvidia-smi` reports: below 16 GB, a mesh without `malla.resolucion` starts lower |
+| `gpu_ignorar` | (optional) programs that live on the GPU and are not a generation (e.g. speech recognition): list of texts from their command line, `["whisper"]`. Without it, GPU steps wait for them to finish |
 | `modelos_imagen` | file names of the image models inside `ComfyUI/models`: Qwen Image Edit (`qwen_*`), Z-Image Turbo (`zimage_unet`, `zimage_clip`, `zimage_vae`; when set, it is the default engine without a reference) and FLUX.2 Dev (`flux_*`). See `config.ejemplo.json` |
 
 Instead of `config.json` in the repo you can use another file via `ASSETCRISOL_CONFIG=/path/config.json` (handy to

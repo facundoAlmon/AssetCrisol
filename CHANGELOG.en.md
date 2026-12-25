@@ -7,6 +7,10 @@ the format of `personaje.json` or of the sheets (noted here).
 
 ## [Unreleased]
 
+### Added
+- `gpu_ignorar` in `config.json`: programs that live on the GPU (speech recognition, for example) and don't count as a
+  running generation. Without it, GPU steps waited for them forever; the waiting notice now mentions it.
+
 ## [0.5.0] - 2026-12-25
 
 More control over each step and more options for the mesh: fix a candidate image with a request, choose the face among
