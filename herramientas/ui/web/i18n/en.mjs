@@ -532,6 +532,8 @@ export default {
   'aj.seed_ultratex_ayuda': 'Eyes and face change a lot with this value.',
   'aj.espalda': 'Paint the back with the Qwen view',
   'aj.costados': 'Paint the sides with the Qwen views',
+  'aj.modular': 'Paint with UltraTex Modular',
+  'aj.modular_ayuda': 'Looks at the character from 10 cameras instead of 6: fewer streaks and stains where the views meet. Applies to the next repaint.',
   'aj.refinar': 'Refine the shape with Hi3D',
   'aj.refinar_ayuda': 'After the engine, Hi3D refines the mesh: inner layers and loose pieces go away and the face follows the image more closely. Adds ~3 min and ~10 GB of models; at sprite size it changes little. On a mesh that is already made: Refine mesh.',
   'aj.altura': 'Height (m)',

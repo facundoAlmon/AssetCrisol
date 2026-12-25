@@ -463,7 +463,7 @@ the json. The recipe is stored in `_receta` and its explanation in `_doc`.
 
 | recipe | base | what it sets |
 |---|---|---|
-| `humanoide` | character | the template as is (default): Pixal3D 4 views + UltraTex |
+| `humanoide` | character | the default recipe: Pixal3D 4 views + UltraTex Modular (`malla.ultratex.modular`) |
 | `chibi` | character | asks for arms away from the body; points to `articulaciones` (DWPose) and `pesos: "distancia"` |
 | `robot` | character | `modelo.pesos_rigidos` (plates that don't bend); arms away from the body |
 | `juguete` | character | `moderno_juguete` style (plastic only: on people it makes clothes glossy) |
@@ -763,13 +763,15 @@ from it). It is the best texture for humanoids on top of the 4-view Pixal3D shap
   On a model already painted without it (older assets), `crisol luz <n>` removes the light from `modelo.glb` and the
   face candidates without repainting (the face doesn't change); the originals stay in `trabajo/malla/con_luz/` and
   `crisol luz <n> --restaurar` brings them back. Then redo `blender` → `sprites` → `iso` → `anclas`.
-- `modular` (optional): paints with [UltraTex Modular](https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes) (UTX
+- `modular` (on in the `humanoide` recipe; optional elsewhere): paints with [UltraTex Modular](https://github.com/Mstafa-awad/UltraTex-ComfyUI-nodes) (UTX
   nodes, GPL-3.0; `instalar.sh` installs them, full level) instead of the usual nodes: 10 cameras (the 6 + 4 at 45°)
   at 2048, Qwen's back view (and the sides, with `costados`) goes in as its camera's guide picture with no first
   pass, and the bake keeps the pixels of the best camera. `true` or `{"refine_denoise": 0.35, "resolucion": 2048,
   "pasos": 4}` (`refine_denoise` repaints the views from one shared texture; 0 turns it off). It ignores `resolucion`,
-  `giro` and `denoise_espalda`. Tested on Cris and the cook (2026-12): ~1-2.5 min instead of ~4, smoother skin and the
-  goggles in the image's color; with `costados` the grey of the cuffs smeared onto the forearm (leave it off).
+  `giro` and `denoise_espalda`. Compared with the usual one on five humanoids (2026-12): fewer streaks and stains on
+  clothes and hair, whole prints and slightly stronger colors, in a bit less time (~3 min against ~3.5); with
+  `costados` the grey of the cuffs smeared onto the forearm (leave it off). `false` goes back to the usual one.
+  Alternating both in the same ComfyUI can make it lose OpenGL: the step says so; close ComfyUI and run it again.
 
 While `ultratex` runs, `modelo.glb` is the engine's mesh: don't draw conclusions from a `guia` made at that moment.
 

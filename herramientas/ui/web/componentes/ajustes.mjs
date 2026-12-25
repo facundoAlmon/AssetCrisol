@@ -47,7 +47,8 @@ function campos(d, estilos, animaciones) {
   lista.push({ g: 'malla', clave: 'malla.candidatos', tipo: 'candidatos' })
   if (ut) {
     lista.push({ g: 'malla', clave: 'malla.ultratex.espalda', tipo: 'bool', etiqueta: 'aj.espalda' },
-      { g: 'malla', clave: 'malla.ultratex.costados', tipo: 'bool', etiqueta: 'aj.costados' })
+      { g: 'malla', clave: 'malla.ultratex.costados', tipo: 'bool', etiqueta: 'aj.costados' },
+      { g: 'malla', clave: 'malla.ultratex.modular', tipo: 'bool', etiqueta: 'aj.modular', ayuda: 'aj.modular_ayuda' })
   }
   // Hi3D (malla.refinar): afina la forma; sin color, así que solo con UltraTex
   if (m.ultratex && (d.tipo === 'personaje' || d.tipo === 'objeto')) {

@@ -533,6 +533,8 @@ export default {
   'aj.seed_ultratex_ayuda': 'Los ojos y la cara cambian mucho con este valor.',
   'aj.espalda': 'Pintar la espalda con la vista de Qwen',
   'aj.costados': 'Pintar los costados con las vistas de Qwen',
+  'aj.modular': 'Pintar con UltraTex Modular',
+  'aj.modular_ayuda': 'Mira al personaje desde 10 cámaras en vez de 6: menos rayas y manchas donde se juntan las vistas. Vale para el próximo repintado.',
   'aj.refinar': 'Refinar la forma con Hi3D',
   'aj.refinar_ayuda': 'Después del motor, Hi3D afina la malla: se van las capas de adentro y las piezas sueltas y la cara sigue mejor a la imagen. Suma ~3 min y ~10 GB de modelos; a tamaño de sprite cambia poco. Con una malla ya hecha: Refinar la malla.',
   'aj.altura': 'Altura (m)',

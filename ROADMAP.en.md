@@ -255,9 +255,12 @@ Result (2026-11-05):
       render is matte (`render.rugosidad_ultratex` 0.95). Tested on Cris (2026-11-13); removing the light from the
       image with Qwen before UltraTex was ruled out (it removes little and changes the face). For models already
       painted: `crisol luz` (also in the UI and the MCP).
-- [ ] Light streaks on clothes where UltraTex joins two views with different lighting (Cris's thighs when waving and
-      punching): `sacar_luz` doesn't catch them (they end up in their own color area). Try areas by hue without
-      luminance, or evening out the views before baking.
+- [x] Light streaks on clothes where UltraTex joins two views with different lighting (Cris's thighs when waving and
+      punching): almost gone with UltraTex Modular (2026-12-25), now the default in the `humanoide` recipe. The gray
+      streak on the forearm came from `sacar_luz` (it took the highlight for the gray of the cuff): fixed. With the
+      usual UltraTex (chibis and the rest) the streaks on clothes remain.
+- [ ] UltraTex Modular: thin line on the back of the arm where two cameras meet (it is in the raw texture, not from
+      `sacar_luz`).
 - [ ] Clothes: layers that clip through each other at the sides (a T-shirt under a vest), the opening of wide trousers
       when lifting the leg and rigid plates that cross each other in punches (robots).
 - [x] New animation: wave (hand up, facing front), procedural, at the end of the sheet. Kimodo clip chosen
@@ -334,7 +337,9 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       metal/roughness pass); (3) `costados` is honored as before, documented as "leave it off"; (4) face `seeds` not
       tested with Modular (it should work: same function); (5) the FLUX.2 Klein base 9B license (reviewed
       on 2026-12-25) allows commercial use of the outputs, but running the model for a revenue-generating activity
-      needs a paid license; `docs/licenses.md` still lists it as non-commercial. Left: more characters, a prop, whether it should be the humanoid recipe's default.
+      needs a paid license; `docs/licenses.md` still lists it as non-commercial.
+      **Default in the `humanoide` recipe** (2026-12-25, the user's decision): compared with the usual one on four
+      humanoids, better on all four; the face candidates (`seeds`) work. Left: a chibi, a quadruped, a prop.
 - [x] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): its side-view wording (exactly 90°, one eye visible,
       far arm hidden, camera orbiting a static character) was tested with Qwen Edit on five characters whose side views
       came out three-quarter (2026-12-10, seeds 7 and 11, same seed with both prompts): they come out almost the same

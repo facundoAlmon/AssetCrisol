@@ -246,9 +246,12 @@ Resultado (2026-11-05):
       la textura (`malla.ultratex.sacar_luz`: sombreado según la normal + reflejos recortados) y el render va mate
       (`render.rugosidad_ultratex` 0.95). Probado en Cris (2026-11-13); descartado sacar las luces de la imagen con Qwen
       antes de UltraTex (saca poco y cambia la cara). Para modelos ya pintados: `crisol luz` (también en la UI y el MCP).
-- [ ] Rayas claras en la ropa donde UltraTex junta dos vistas con luces distintas (muslos de Cris al saludar y en el
-      golpe): `sacar_luz` no las agarra (quedan en su propia zona de color). Probar zonas por tono sin luminancia o
-      igualar las vistas antes de hornear.
+- [x] Rayas claras en la ropa donde UltraTex junta dos vistas con luces distintas (muslos de Cris al saludar y en el
+      golpe): casi no salen con UltraTex Modular (2026-12-25), que quedó por defecto en la receta `humanoide`. La raya
+      gris del antebrazo era de `sacar_luz` (tomaba el reflejo por el gris del puño): arreglada. Con el UltraTex de
+      siempre (chibis y el resto) las rayas de la ropa siguen.
+- [ ] UltraTex Modular: línea fina en el brazo, por atrás, donde se juntan dos cámaras (viene en la textura cruda, no es
+      de `sacar_luz`).
 - [ ] Ropa: capas que se atraviesan a los costados (remera bajo un chaleco), la boca de un pantalón ancho al levantar la
       pierna y placas rígidas que se cruzan en golpes (robots).
 - [x] Animación nueva: saludar (mano en alto, de frente), procedural, al final de la hoja. Clip de Kimodo elegido
@@ -324,8 +327,9 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       albedo (sin pasada de metal/rugosidad); (3) `costados` se respeta igual que antes, documentado como "dejarlo
       apagado"; (4) sin `seeds` de cara probados con Modular (debería andar: usa la misma función); (5) la licencia de
       FLUX.2 Klein base 9B (revisada el 2026-12-25): permite usar comercialmente las salidas, pero correr el modelo para
-      una actividad con ingresos necesita una licencia paga; `docs/licencias.md` lo sigue dando como no comercial. Falta: más personajes, un objeto, si conviene
-      como defecto de la receta humanoide.
+      una actividad con ingresos necesita una licencia paga; `docs/licencias.md` lo sigue dando como no comercial.
+      **Por defecto en la receta `humanoide`** (2026-12-25, decisión del usuario): comparado con el de siempre en cuatro
+      humanoides, mejor en los cuatro; los candidatos de cara (`seeds`) andan. Falta: un chibi, un cuadrúpedo, un objeto.
 - [x] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): probada su redacción del costado (90° exactos, un
       solo ojo, brazo lejano oculto, cámara que gira alrededor de un personaje quieto) con Qwen Edit en cinco
       personajes cuyos costados salían de tres cuartos (2026-12-10, seeds 7 y 11, misma seed con los dos prompts):
