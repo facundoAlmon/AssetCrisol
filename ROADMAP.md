@@ -322,10 +322,10 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       la mejilla; solo con la espalda queda mejor que el actual (piel pareja, anteojos dorados como en la imagen,
       muslos y antebrazos limpios) y en 75 s en vez de ~4 min. Cocinero (TRELLIS.2): textura pareja y espalda bien
       (las vistas a 45° de atrás tiñen la camisa pero el horneado no lo pasa). Anda en Linux con los modelos fp8 de
-      siempre (no hacen falta los GGUF de sus workflows). **Decidido sin vos (revisar):** (1) opcional, no por defecto
-      ni en recetas (dos personajes probados); (2) `refine_denoise` 0.35, 2048, 10 vistas, 4 pasos (su README); solo
+      siempre (no hacen falta los GGUF de sus workflows). **Decidido sin vos (revisar):** (1) opcional (desde
+      el 2026-12-25, por defecto en `humanoide`: ver abajo); (2) `refine_denoise` 0.35, 2048, 10 vistas, 4 pasos (su README); solo
       albedo (sin pasada de metal/rugosidad); (3) `costados` se respeta igual que antes, documentado como "dejarlo
-      apagado"; (4) sin `seeds` de cara probados con Modular (debería andar: usa la misma función); (5) la licencia de
+      apagado"; (4) sin pantalla necesita EGL, igual que el de siempre: lo corrige `instalar.sh` (0.5.1); (5) la licencia de
       FLUX.2 Klein base 9B (revisada el 2026-12-25): permite usar comercialmente las salidas, pero correr el modelo para
       una actividad con ingresos necesita una licencia paga; `docs/licencias.md` lo sigue dando como no comercial.
       **Por defecto en la receta `humanoide`** (2026-12-25, decisión del usuario): comparado con el de siempre en cuatro

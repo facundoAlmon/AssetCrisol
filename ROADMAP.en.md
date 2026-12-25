@@ -332,10 +332,10 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       stains; with the back only it beats the current one (smooth skin, golden goggles as in the image, clean thighs
       and forearms) and in 75 s instead of ~4 min. Cook (TRELLIS.2): even texture and a correct back (the rear 45°
       views tint the shirt but the bake doesn't carry it over). Works on Linux with the usual fp8 models (the GGUFs of
-      its workflows aren't needed). **Decided without you (to review):** (1) optional, not the default nor in recipes
-      (two characters tested); (2) `refine_denoise` 0.35, 2048, 10 views, 4 steps (its README); albedo only (no
-      metal/roughness pass); (3) `costados` is honored as before, documented as "leave it off"; (4) face `seeds` not
-      tested with Modular (it should work: same function); (5) the FLUX.2 Klein base 9B license (reviewed
+      its workflows aren't needed). **Decided without you (to review):** (1) optional (since 2026-12-25,
+      the default in `humanoide`: see below); (2) `refine_denoise` 0.35, 2048, 10 views, 4 steps (its README); albedo only (no
+      metal/roughness pass); (3) `costados` is honored as before, documented as "leave it off"; (4) without a
+      display it needs EGL, like the usual one: `instalar.sh` takes care of it (0.5.1); (5) the FLUX.2 Klein base 9B license (reviewed
       on 2026-12-25) allows commercial use of the outputs, but running the model for a revenue-generating activity
       needs a paid license; `docs/licenses.md` still lists it as non-commercial.
       **Default in the `humanoide` recipe** (2026-12-25, the user's decision): compared with the usual one on four

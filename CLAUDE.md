@@ -291,7 +291,10 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
   fuera de un pipe (con `pipefail`, el error de hf invierte un `! hf ... | grep`).
 - Contenedor (corre como el dueño de `/datos`, no root): numba cachea junto a su código (`NUMBA_CACHE_DIR` al
   volumen), Triton compila C en el primer uso (`gcc` en la imagen), lo que el entrypoint crea en `/modelos` tiene que
-  crearse después de bajar a ese usuario. Sin pantalla: Blender y UltraTex por EGL (`NVIDIA_DRIVER_CAPABILITIES=all`).
+  crearse después de bajar a ese usuario. Sin pantalla: Blender, UltraTex y UltraTex Modular por EGL (`NVIDIA_DRIVER_CAPABILITIES=all`);
+  los dos nodos abren X11 y `instalar.sh` los parcha (`XOpenDisplay: cannot open display` = falta el parche; un nodo
+  nuevo con moderngl, igual). En esta PC no se ve porque hay `DISPLAY`: solo aparece en el contenedor.
+- Reconstruir la imagen cuando cambia `instalar.sh` tarda ~15 min y suma ~40 GB de caché de Docker: mirar `df` antes.
 
 ## Verificar cambios
 
@@ -308,9 +311,9 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
   config de prueba (`ASSETCRISOL_CONFIG=<tmp>/config.json ./instalar.sh --destino <tmp> --nivel minimo --solo
   comfyui,trellis,blender,config`, ~20 min) y una `malla` de TRELLIS.2 con esa config.
 - Docker: `docker build -t assetcrisol:prueba .` y correr `doctor`, `blender`/`sprites` y una `malla` con UltraTex
-  montando los modelos de la PC en `/modelos/comfyui`, `/modelos/hf`, `/modelos/u2net` y `/modelos/dwpose`.
+  Modular (`malla.ultratex.modular: true`; antes de cada versión: la 0.5.0 salió sin probarla y fallaba) montando los modelos de la PC en `/modelos/comfyui`, `/modelos/hf`, `/modelos/u2net` y `/modelos/dwpose`.
 - **Publicar una versión** (solo cuando el usuario lo pide): `CHANGELOG` *Sin publicar* → `[x.y.z] - fecha` (y
   *Unreleased* de `CHANGELOG.en.md`) con un
   párrafo que nombre la imagen; commit `Versión x.y.z: CHANGELOG`; tag anotado `vx.y.z`; push con el tag;
-  `docker/publicar.sh x.y.z` (árbol limpio; construye acá y sube `:x.y.z` y `:latest` a GHCR, ~25 min); `gh release
+  `docker/publicar.sh x.y.z` (a mano en zsh, `${I}:latest`: `$I:latest` aplica `:l` y sube a otro paquete; árbol limpio; construye acá y sube `:x.y.z` y `:latest` a GHCR, ~25 min); `gh release
   create vx.y.z --title x.y.z --notes-file <notas>` (`--latest`; las alfas iban con `--prerelease`).
