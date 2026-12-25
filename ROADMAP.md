@@ -266,7 +266,7 @@ Ninguno genera desde cero: Hi3D y Direct3D-V3 refinan la malla del motor (sale s
 y UltraTex la repinta como hoy. Encajarían como sub-paso opcional `malla.refinar` (`motor`, `resolucion`) entre el
 motor y `ultratex`, con soldar + Decimate antes de Blender.
 - [x] Actualizar ComfyUI a la última versión (Hi3D pide ≥ 0.42; estaba en 0.35): v0.47.5 en `COMFYUI_COMMIT` de
-      `instalar.sh` (2026-12-08). Falta rehacer la imagen Docker (al publicar la próxima versión).
+      `instalar.sh` (2026-12-08). La imagen Docker lo trae desde la 0.5.0.
 - [x] Prueba completa del generador después de actualizar ComfyUI (2026-12-08, datos temporales con los ejemplos):
       `imagen` (Qwen Edit en Cris, Z-Image en la caja), `corregir`, `vistas`, `malla` con Pixal3D y con TRELLIS.2
       (con los candidatos `ultratex` y `pixal3d`), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema`
@@ -298,7 +298,8 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       tarda 5-7 min (16 M de caras) y UltraTex pinta la madera más naranja y con rayas: no conviene en objetos simples.
       Checkpoint int8: `malla.refinar.modelo: "hi3d_v1_int8"` (nuevo); en la caja sale casi igual y ~30 % más rápido.
       **Decidido sin vos (revisar):** el int8 queda como opción y no por defecto (probado en un solo objeto, no en
-      personajes) ni lo baja `instalar.sh`. Falta: rehacer la imagen Docker con el nodo y los pesos al publicar.
+      personajes) ni lo baja `instalar.sh`. La imagen Docker trae el
+      nodo desde la 0.5.0 (los pesos, con `crisol modelos`).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): más fiel a la imagen (caras) y más rápido que Hi3D. Los nodos de ComfyUI
       son solo Windows: en Linux, el código original en un venv propio (torch 2.14 + CUDA 13, flash-attn, dos
       extensiones CUDA) y DINOv3 ViT-H+ (gated). Rinde mejor con una imagen "de arcilla" (probar con Qwen Edit).
@@ -321,9 +322,9 @@ motor y `ultratex`, con soldar + Decimate antes de Blender.
       siempre (no hacen falta los GGUF de sus workflows). **Decidido sin vos (revisar):** (1) opcional, no por defecto
       ni en recetas (dos personajes probados); (2) `refine_denoise` 0.35, 2048, 10 vistas, 4 pasos (su README); solo
       albedo (sin pasada de metal/rugosidad); (3) `costados` se respeta igual que antes, documentado como "dejarlo
-      apagado"; (4) sin `seeds` de cara probados con Modular (debería andar: usa la misma función); (5) su README dice
-      que la licencia de FLUX.2 Klein base 9B permite usar comercialmente las salidas con restricciones, y
-      `docs/licencias.md` la da como no comercial: revisar cuál vale. Falta: más personajes, un objeto, si conviene
+      apagado"; (4) sin `seeds` de cara probados con Modular (debería andar: usa la misma función); (5) la licencia de
+      FLUX.2 Klein base 9B (revisada el 2026-12-25): permite usar comercialmente las salidas, pero correr el modelo para
+      una actividad con ingresos necesita una licencia paga; `docs/licencias.md` lo sigue dando como no comercial. Falta: más personajes, un objeto, si conviene
       como defecto de la receta humanoide.
 - [x] Vistas en una sola hoja (PixelArtistry-Pixal3D-Multiview): probada su redacción del costado (90° exactos, un
       solo ojo, brazo lejano oculto, cámara que gira alrededor de un personaje quieto) con Qwen Edit en cinco

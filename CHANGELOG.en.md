@@ -7,6 +7,13 @@ the format of `personaje.json` or of the sheets (noted here).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
+More control over each step and more options for the mesh: fix a candidate image with a request, choose the face among
+several repaints, edit the portrait and the weights from the UI, a trash bin, clothes without painted highlights and
+three new options to try (Hi3D, VecShape and UltraTex Modular). The Docker image is at
+`ghcr.io/facundoalmon/assetcrisol:0.5.0` (without VecShape, which is installed separately).
+
 ### Changed
 - `instalar.sh` installs ComfyUI v0.47.5 (was v0.35). An existing install doesn't update itself:
   `git -C <comfyui_dir> pull` + `pip install -r requirements.txt` in its venv (tested with every step).
@@ -313,7 +320,8 @@ image is at `ghcr.io/facundoalmon/assetcrisol:0.1.0-alpha.1`.
 - Sheets with an Aseprite-style `.json` for other engines; `render.emisivo`; showcase of the examples.
 - `tests/humo.py`: smoke test without generation (~3 min).
 
-[Unreleased]: https://github.com/facundoAlmon/AssetCrisol/compare/v0.4.0...main
+[Unreleased]: https://github.com/facundoAlmon/AssetCrisol/compare/v0.5.0...main
+[0.5.0]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.5.0
 [0.4.0]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.4.0
 [0.3.0-alpha.1]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.3.0-alpha.1
 [0.2.0-alpha.1]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.2.0-alpha.1

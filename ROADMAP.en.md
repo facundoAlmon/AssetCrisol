@@ -275,7 +275,7 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
 1536) and UltraTex repaints it as today. They would fit as an optional `malla.refinar` sub-step (`motor`,
 `resolucion`) between the engine and `ultratex`, with welding + Decimate before Blender.
 - [x] Update ComfyUI to the latest version (Hi3D needs ≥ 0.42; it was on 0.35): v0.47.5 in `instalar.sh`'s
-      `COMFYUI_COMMIT` (2026-12-08). The Docker image still has to be rebuilt (when the next version is published).
+      `COMFYUI_COMMIT` (2026-12-08). The Docker image includes it since 0.5.0.
 - [x] Full test of the generator after updating ComfyUI (2026-12-08, temporary data with the examples): `imagen` (Qwen
       Edit on Cris, Z-Image on the crate), `corregir`, `vistas`, `malla` with Pixal3D and with TRELLIS.2 (with the
       `ultratex` and `pixal3d` candidates), `ultratex`, `articulaciones`, `blender` → `godot`, `texturas`/`tema` and
@@ -307,8 +307,8 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       Hi3D takes 5-7 min (16 M faces) and UltraTex paints the wood more orange and streaky: not worth it on simple
       props. int8 checkpoint: `malla.refinar.modelo: "hi3d_v1_int8"` (new); on the crate it comes out almost the same
       and ~30 % faster. **Decided without you (to review):** int8 stays an option, not the default (tested on one prop
-      only, not on characters), and `instalar.sh` does not download it. Left: rebuild the Docker image with the node and
-      weights when publishing.
+      only, not on characters), and `instalar.sh` does not download it. The Docker image includes the node
+      since 0.5.0 (the weights, with `crisol modelos`).
 - [ ] **Direct3D-V3** (DreamTechAI, MIT): more faithful to the image (faces) and faster than Hi3D. The ComfyUI nodes
       are Windows-only: on Linux, the original code in its own venv (torch 2.14 + CUDA 13, flash-attn, two CUDA
       extensions) and DINOv3 ViT-H+ (gated). Works best with a "clay" image (try Qwen Edit). Only if Hi3D changes the
@@ -332,9 +332,9 @@ None of them generates from scratch: Hi3D and Direct3D-V3 refine the engine's me
       its workflows aren't needed). **Decided without you (to review):** (1) optional, not the default nor in recipes
       (two characters tested); (2) `refine_denoise` 0.35, 2048, 10 views, 4 steps (its README); albedo only (no
       metal/roughness pass); (3) `costados` is honored as before, documented as "leave it off"; (4) face `seeds` not
-      tested with Modular (it should work: same function); (5) its README says the FLUX.2 Klein base 9B license allows
-      commercial use of outputs with restrictions, while `docs/licenses.md` lists it as non-commercial: check which
-      holds. Left: more characters, a prop, whether it should be the humanoid recipe's default.
+      tested with Modular (it should work: same function); (5) the FLUX.2 Klein base 9B license (reviewed
+      on 2026-12-25) allows commercial use of the outputs, but running the model for a revenue-generating activity
+      needs a paid license; `docs/licenses.md` still lists it as non-commercial. Left: more characters, a prop, whether it should be the humanoid recipe's default.
 - [x] Views on a single sheet (PixelArtistry-Pixal3D-Multiview): its side-view wording (exactly 90°, one eye visible,
       far arm hidden, camera orbiting a static character) was tested with Qwen Edit on five characters whose side views
       came out three-quarter (2026-12-10, seeds 7 and 11, same seed with both prompts): they come out almost the same

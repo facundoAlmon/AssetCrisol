@@ -12,7 +12,7 @@ of yours.
   560 or newer.
 - Docker with the [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
   (`docker run --rm --gpus all ubuntu nvidia-smi` must show the card).
-- Disk: ~23 GB for the image and ~90-135 GB for the models (see README > Detailed requirements). If
+- Disk: ~23 GB for the image and ~90-146 GB for the models (see README > Detailed requirements). If
   `/var/lib/docker` lives on a small disk, move Docker's storage (`data-root` in `/etc/docker/daemon.json`).
 
 ## Usage
