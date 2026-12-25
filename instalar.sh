@@ -309,12 +309,18 @@ if toca comfyui; then
     [ -f "$dir/requirements.txt" ] && hacer uv pip install --quiet -p "$COMFY/venv/bin/python" -r "$dir/requirements.txt"
     if [ "$nodo" = ComfyUI-UltraTex ]; then
       hacer uv pip install --quiet -p "$COMFY/venv/bin/python" moderngl xatlas
-      # hornea con OpenGL por X11; sin pantalla (servidor, contenedor) tiene que ser EGL
-      hacer sed -i "s/create_standalone_context(require=330)/create_standalone_context(require=330, **({} if __import__('os').environ.get('DISPLAY') else {'backend': 'egl'}))/" \
-        "$dir/ultratex_core/render.py"
     fi
     ok "nodo $nodo ($commit)"
   done
+  # UltraTex y UltraTex Modular hornean con OpenGL por X11; sin pantalla (servidor, contenedor) tiene que ser EGL.
+  # Fuera del bucle: también corrige los nodos que ya estaban (una vez parchado, el sed no encuentra nada).
+  if [ $COMFY_AJENO = 0 ]; then
+    for f in ComfyUI-UltraTex/ultratex_core/render.py UltraTex-ComfyUI-nodes/core/render.py; do
+      f=$COMFY/custom_nodes/$f
+      grep -qs "create_standalone_context(require=330)" "$f" || continue
+      hacer sed -i "s/create_standalone_context(require=330)/create_standalone_context(require=330, **({} if __import__('os').environ.get('DISPLAY') else {'backend': 'egl'}))/" "$f"
+    done
+  fi
 fi
 
 # --- 4. modelos de ComfyUI -----------------------------------------------------------------------------------------

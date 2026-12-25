@@ -27,6 +27,8 @@ humanoides nuevos pasan a pintarse con UltraTex Modular. La imagen Docker está 
   de los ojos, manchaba el hueco de las orejas y dejaba una raya gris en el antebrazo (caían en el gris de un puño).
   Ahora mira qué hay cerca en el modelo. En un asset ya limpiado: `crisol luz <n> --restaurar` y `crisol luz <n>` (o
   `ultratex`, si no tiene respaldo).
+- UltraTex Modular fallaba sin pantalla (Docker, un servidor) con `XOpenDisplay: cannot open display`. En una
+  instalación sin pantalla, correr `./instalar.sh` de nuevo.
 - Un error de UltraTex en ComfyUI decía "Pixal3D falló"; ahora nombra el nodo. Si ComfyUI perdió OpenGL por alternar
   UltraTex y UltraTex Modular, dice que hay que cerrarlo y volver a correr el paso.
 

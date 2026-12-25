@@ -26,6 +26,8 @@ new humanoids are now painted with UltraTex Modular. The Docker image is at `ghc
   whites of the eyes gray, stained the inside of the ears and left a gray streak on the forearm (they fell into the
   gray of a cuff). Now it looks at what is nearby on the model. On an asset already cleaned: `crisol luz <n>
   --restaurar` and `crisol luz <n>` (or `ultratex`, if it has no backup).
+- UltraTex Modular failed without a display (Docker, a server) with `XOpenDisplay: cannot open display`. On an install
+  without a display, run `./instalar.sh` again.
 - An UltraTex error in ComfyUI said "Pixal3D failed"; now it names the node. If ComfyUI lost OpenGL from alternating
   UltraTex and UltraTex Modular, it says to close it and run the step again.
 
