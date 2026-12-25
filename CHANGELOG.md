@@ -11,6 +11,14 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 - `gpu_ignorar` en `config.json`: programas que viven en la GPU (un reconocimiento de voz, por ejemplo) y no cuentan
   como una generación en curso. Sin eso, los pasos de GPU los esperaban para siempre; el aviso de espera ahora lo dice.
 
+### Arreglado
+- `sacar_luz` (y `crisol luz`): un reflejo pálido sobre la piel se tomaba por otro material de color parecido (el gris
+  de un puño) y se oscurecía hasta su tono: quedaba una raya gris en el antebrazo. Ahora, si el color es el de lo que
+  hay cerca en el modelo mezclado con blanco, toma el color de ahí. En un
+  asset ya limpiado: `crisol luz <n> --restaurar` y `crisol luz <n>` (o `ultratex`, si no tiene respaldo).
+- Un error de UltraTex en ComfyUI decía "Pixal3D falló"; ahora nombra el nodo. Si ComfyUI perdió OpenGL por alternar
+  UltraTex y UltraTex Modular, dice que hay que cerrarlo y volver a correr el paso.
+
 ## [0.5.0] - 2026-12-25
 
 Más control sobre cada paso y más opciones para la malla: corregir una candidata con un pedido, elegir la cara entre

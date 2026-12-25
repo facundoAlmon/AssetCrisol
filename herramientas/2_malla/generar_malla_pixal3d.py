@@ -256,7 +256,13 @@ def correr(cfg, w):
             st = h[pid]['status']
             if st.get('status_str') == 'error':
                 msgs = [m for m in st.get('messages', []) if m[0] == 'execution_error']
-                sys.exit(f'[malla] Pixal3D falló en ComfyUI: {json.dumps(msgs)[:3000]}')
+                e = msgs[0][1] if msgs else {}
+                if '_moderngl' in str(e.get('exception_type')) or 'cannot create program' in str(e):
+                    # UltraTex guarda su contexto de OpenGL y UltraTex Modular suelta el activo al terminar: el que ya
+                    # corrió UltraTex, después Modular y vuelve a UltraTex en el mismo ComfyUI queda sin contexto
+                    sys.exit(f'[malla] {e.get("node_type")}: ComfyUI perdió OpenGL (pasa al alternar UltraTex y '
+                             'UltraTex Modular en el mismo ComfyUI): cerrarlo y volver a correr el paso')
+                sys.exit(f'[malla] falló el nodo {e.get("node_type", "?")} en ComfyUI: {json.dumps(msgs)[:3000]}')
             return h[pid]['outputs']
 
 

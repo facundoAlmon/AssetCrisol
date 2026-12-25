@@ -11,6 +11,14 @@ the format of `personaje.json` or of the sheets (noted here).
 - `gpu_ignorar` in `config.json`: programs that live on the GPU (speech recognition, for example) and don't count as a
   running generation. Without it, GPU steps waited for them forever; the waiting notice now mentions it.
 
+### Fixed
+- `sacar_luz` (and `crisol luz`): a pale highlight on skin was taken for another material of a similar color (the gray
+  of a cuff) and darkened to its tone, leaving a gray streak on the forearm. Now, if the color is that of what is
+  nearby on the model mixed with white, it takes its color from there. On an asset already
+  cleaned: `crisol luz <n> --restaurar` and `crisol luz <n>` (or `ultratex`, if it has no backup).
+- An UltraTex error in ComfyUI said "Pixal3D failed"; now it names the node. If ComfyUI lost OpenGL from alternating
+  UltraTex and UltraTex Modular, it says to close it and run the step again.
+
 ## [0.5.0] - 2026-12-25
 
 More control over each step and more options for the mesh: fix a candidate image with a request, choose the face among
