@@ -7,15 +7,20 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 
 ## [Sin publicar]
 
+### Cambiado
+- La receta `humanoide` pinta con UltraTex Modular (`malla.ultratex.modular: true`): menos rayas y manchas en la ropa y
+  el pelo. Los personajes existentes conservan su json. Necesita los nodos UltraTex-ComfyUI-nodes: en una instalación
+  anterior a la 0.5.0, correr `./instalar.sh` (o apagarlo en Ajustes > Malla > *Pintar con UltraTex Modular*, nuevo).
+
 ### Agregado
 - `gpu_ignorar` en `config.json`: programas que viven en la GPU (un reconocimiento de voz, por ejemplo) y no cuentan
   como una generación en curso. Sin eso, los pasos de GPU los esperaban para siempre; el aviso de espera ahora lo dice.
 
 ### Arreglado
-- `sacar_luz` (y `crisol luz`): un reflejo pálido sobre la piel se tomaba por otro material de color parecido (el gris
-  de un puño) y se oscurecía hasta su tono: quedaba una raya gris en el antebrazo. Ahora, si el color es el de lo que
-  hay cerca en el modelo mezclado con blanco, toma el color de ahí. En un
-  asset ya limpiado: `crisol luz <n> --restaurar` y `crisol luz <n>` (o `ultratex`, si no tiene respaldo).
+- `sacar_luz` (y `crisol luz`) comparaba cada punto con todo lo del mismo color en el cuerpo y volvía grises el blanco
+  de los ojos, manchaba el hueco de las orejas y dejaba una raya gris en el antebrazo (caían en el gris de un puño).
+  Ahora mira qué hay cerca en el modelo. En un asset ya limpiado: `crisol luz <n> --restaurar` y `crisol luz <n>` (o
+  `ultratex`, si no tiene respaldo).
 - Un error de UltraTex en ComfyUI decía "Pixal3D falló"; ahora nombra el nodo. Si ComfyUI perdió OpenGL por alternar
   UltraTex y UltraTex Modular, dice que hay que cerrarlo y volver a correr el paso.
 

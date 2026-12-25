@@ -16,7 +16,8 @@ al cambiar uno, el otro en el mismo commit. Todo corre local: no proponer servic
   `crisol`, cola de ComfyUI, procesos CUDA ajenos); con `--sin-esperar` salen con 3. Lanzarlos en background y esperar
   la notificación. `tests/humo.py` y Blender no pasan por esa cola: antes, `curl -s 127.0.0.1:8188/queue`
   (`queue_running`/`queue_pending` vacías) y `nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv`
-  (un python de TRELLIS.2 = malla en curso). No cuentan ComfyUI con la cola vacía ni Godot/Blender abiertos.
+  (un python de TRELLIS.2 = malla en curso). No cuentan ComfyUI con la cola vacía, Godot/Blender
+  abiertos ni lo de `gpu_ignorar` (config: programas que viven en la GPU).
 - **No elegir por el usuario** `imagen.elegida`, `malla.elegida`, `malla.ultratex.elegida` ni `texturas.<clave>.elegida`: mostrarle la hoja
   (`trabajo/imagen/candidatos.png`, `trabajo/candidatos.png`, `trabajo/malla/caras.png`, `revision.png`) y preguntar.
 - **Mirar antes de dar por bueno** un resultado visual (frames del GIF con PIL). En humanoides nuevos, mostrar
@@ -230,6 +231,10 @@ crisol ui [--puerto 8190] [--host 0.0.0.0 [--token t]] [--no-abrir]   # UI web l
   la seed de UltraTex**: con `malla.ultratex.seeds` (humanoide/chibi) `malla` deja `trabajo/malla/caras.png` y la
   persona elige `malla.ultratex.elegida` (`pipeline.caras_ultratex`, Blender modo `cara`). Mientras corre, `modelo.glb` es la malla del motor (no evaluar una `guia`).
   Ojos achinados en la imagen elegida → `crisol corregir` ("open the eyes wider"), no otra seed.
+- UltraTex y UltraTex Modular (el de la receta `humanoide`) alternados en el mismo ComfyUI (uno, el otro y vuelta) →
+  `cannot create program`: el primero guarda su contexto de OpenGL y Modular suelta el activo. Reiniciar ComfyUI.
+- `sacar_luz` separa zonas solo por color: el blanco del ojo, el hueco de la oreja o un reflejo en la piel caían en el
+  gris de un puño y salían grises; `corregir_zonas` y `referencia` miran las zonas cercanas en 3D (en la UV, no: quedan pegadas piezas lejanas).
 - Cuadrúpedos: con Pixal3D (aun enderezada por `cuadrupedo.apoyar`) las patas casi no se mueven y se ve la capa de
   adentro → TRELLIS.2 (la receta; `malla` y `estado` avisan). Con una foto de referencia, Qwen copia la pose de la cabeza:
   si mira a la cámara, la malla queda con la cara de costado en todas las animaciones (`ENCUADRE_CUADRUPEDO`).

@@ -5,9 +5,9 @@
 # uso: blender -b --factory-startup -P luz_pintada.py -- <modelo.glb> <salida.png> <json con las opciones>
 # Modelo: log(luminancia) = log(albedo de la zona) + SH2(normal)·c, con zonas por k-means sobre el color normalizado;
 # el color se divide por exp(SH2(n)·c) (`fuerza`). Después, lo que queda más claro que `tope` veces la mediana de su
-# zona (los reflejos) se baja hacia ese tope (`reflejos`: 0 no toca, 1 recorta). Antes, `corregir_reflejos`: un reflejo
-# pálido sobre la piel tiene el color de otra zona (el gris de un puño) y el tope de esa zona lo volvía una raya gris;
-# si es el color de la zona que lo rodea + blanco, pasa a esa zona y recupera su color.
+# zona (los reflejos) se baja hacia ese tope (`reflejos`: 0 no toca, 1 recorta). Las zonas salen solo
+# del color y mezclan materiales: el blanco del ojo o un reflejo pálido en la piel caen en la del gris de un puño y su
+# tope los volvía grises. Por eso se mira qué hay cerca en 3D (`corregir_zonas`, `referencia`).
 import json, sys
 
 import bpy
@@ -15,6 +15,7 @@ import numpy as np
 
 POR_DEFECTO = {'fuerza': 1.0, 'reflejos': 1.0, 'tope': 1.12, 'zonas': 16}
 MUY_CLARO = 1.6   # veces el tope de su zona: desde ahí un texel es sospechoso de ser el reflejo de otra
+OTRO_MATERIAL = (1.7, 2.6)   # veces la mediana de su zona, en promedio en un lugar del cuerpo: de reflejo a otro material
 LUM = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 
@@ -61,40 +62,37 @@ def zonas(lin, lum, cuales, centros):
     return out
 
 
-def presencia(lab, pos, K, celdas=100, radio=2):
-    """Qué parte de la superficie cercana en 3D es de cada zona, por texel: (K, N). Se cuentan los texels en una grilla
-    de alto/`celdas` y se suma una caja de ±radio celdas. En 3D y no en la UV: ahí quedan pegadas piezas que en el
-    cuerpo están lejos (el pelo al lado del antebrazo)."""
+def cercania(pos, celdas=100, radio=2):
+    """Para mirar qué hay cerca de cada texel en 3D (en la UV quedan pegadas piezas que en el cuerpo están lejos: el
+    pelo al lado del antebrazo): devuelve suma(cuales, pesos), que suma `pesos` (o cuenta) de los texels `cuales` en
+    una caja de ±radio celdas de alto/`celdas` alrededor de cada celda, y la celda de cada texel."""
     lo, hi = np.percentile(pos, 0.1, 0), np.percentile(pos, 99.9, 0)
     paso = (hi - lo).max() / celdas
     n = np.ceil((hi - lo) / paso).astype(int) + 1
-    ijk = np.clip(((pos - lo) / paso).astype(np.int32), 0, n - 1)
-    celda = np.ravel_multi_index(ijk.T, n)
+    celda = np.ravel_multi_index(np.clip(((pos - lo) / paso).astype(np.int32), 0, n - 1).T, n)
 
-    def caja(v):
+    def suma(cuales, pesos=None):
+        v = np.bincount(celda[cuales], pesos, minlength=n.prod()).reshape(n)
         for eje in range(3):
             s = np.concatenate([np.zeros_like(v.take([0], eje)), v.cumsum(eje)], eje)
             i = np.arange(n[eje])
             v = s.take(np.minimum(i + radio + 1, n[eje]), eje) - s.take(np.maximum(i - radio, 0), eje)
-        return v
-    cuenta = [caja(np.bincount(celda[lab == k], minlength=n.prod()).reshape(n)) for k in range(K)]
-    total = np.maximum(sum(cuenta), 1)
-    return np.stack([(c / total).ravel()[celda].astype(np.float32) for c in cuenta])
+        return v.ravel()
+    return suma, celda
 
 
-def corregir_reflejos(lin, cuales, lab, pos, K, tope):
-    """Texels de `cuales` mucho más claros que su zona (se iban a oscurecer: `MUY_CLARO`) cuyo color es el de una zona de
-    alrededor + blanco (c = a·m + b): son reflejos de esa otra. Les pone la que más hay cerca en 3D (`pos`: posición
-    de cada texel de `cuales`) y su color, con la luminancia que tenían. Un material gris de verdad no da esa mezcla (a ~ 0) y queda. La zona de alrededor no
-    tiene que ser mayoría: la piel suele estar repartida en varias. Modifica lin y lab; devuelve cuántos."""
+def corregir_zonas(lin, cuales, lab, suma, celda, K, tope):
+    """Texels de `cuales` mucho más claros que su zona (se iban a oscurecer: `MUY_CLARO`) cuyo color es el de una zona
+    que está cerca, con o sin blanco encima (c = a·m + b): son de esa otra (un reflejo en la piel, el hueco de la
+    oreja). Va a la que lo explica con menos blanco, y si tiene blanco pierde el blanco y conserva la luminancia. Un
+    gris de verdad no da esa mezcla (a ~ 0) y queda. Modifica lin y lab; devuelve cuántos."""
     color = np.array([np.median(lin[cuales[lab == k]], 0) if (lab == k).any() else np.ones(3) for k in range(K)])
-    cerca = presencia(lab, pos, K)
-    lum = lin[cuales] @ LUM
-    lum_zona = color @ LUM
+    total = np.maximum(sum(suma(lab == k) for k in range(K)), 1)
+    lum, lum_zona = lin[cuales] @ LUM, color @ LUM
     cand = np.flatnonzero(lum > MUY_CLARO * tope * lum_zona[lab])
     c, lc = lin[cuales[cand]], lum[cand]
     cc = c - c.mean(1, keepdims=True)
-    mejor, cuanta = np.full(len(cand), -1, np.int32), np.full(len(cand), 0.08, np.float32)
+    mejor, blanco = np.full(len(cand), -1, np.int32), np.ones(len(cand), np.float32)
     for k in range(K):
         m = color[k]
         mc = m - m.mean()
@@ -103,15 +101,33 @@ def corregir_reflejos(lin, cuales, lab, pos, K, tope):
         a = cc @ mc / (mc ** 2).sum()
         b = c.mean(1) - a * m.mean()
         resto = np.linalg.norm(c - a[:, None] * m - b[:, None], axis=1) / (np.linalg.norm(c, axis=1) + 1e-6)
-        parte = cerca[k, cand]
-        si = ((lab[cand] != k) & (parte > cuanta) & (a > 0.15) & (b > 0.02) & (lc > lum_zona[k])
-              & (lc < 3 * lum_zona[k]) & (resto < 0.08))
-        mejor[si], cuanta[si] = k, parte[si]
+        parte = (suma(lab == k) / total)[celda[cand]]
+        si = ((lab[cand] != k) & (parte > 0.08) & (a > 0.15) & (b > -0.03) & (lc > 0.35 * lum_zona[k])
+              & (lc < 3 * lum_zona[k]) & (resto < 0.08) & (np.abs(b) / lc < blanco))
+        mejor[si], blanco[si] = k, (np.abs(b) / lc)[si]
     si = mejor >= 0
+    lab[cand[si]] = mejor[si]
+    si &= blanco > 0.1
     cand, k = cand[si], mejor[si]
     lin[cuales[cand]] = color[k] * (lum[cand] / (lum_zona[k] + 1e-6))[:, None]
-    lab[cand] = k
-    return len(cand)
+    return int((mejor >= 0).sum())
+
+
+def referencia(lum, lab, suma, celda, K):
+    """El tono contra el que se mide un reflejo: la mediana de su zona o, donde esa zona es en ese lugar del cuerpo
+    mucho más clara que en el resto, su promedio de ahí: es otro material del mismo color (el blanco del ojo, que
+    cae en la zona del gris de un puño), no un reflejo."""
+    ref = np.empty(len(lab), np.float32)
+    for k in range(K):
+        si = np.flatnonzero(lab == k)
+        if not si.size:
+            continue
+        med = np.median(lum[si])
+        local = (suma(si, lum[si]) / np.maximum(suma(si), 1))[celda[si]]
+        desde, hasta = OTRO_MATERIAL
+        peso = np.clip((local / med - desde) / (hasta - desde), 0, 1)   # gradual: un corte dejaba bloques en los brillos
+        ref[si] = med + (local - med) * peso
+    return ref
 
 
 def limpiar(px, nrm, pos, op):
@@ -147,11 +163,11 @@ def limpiar(px, nrm, pos, op):
     if op['reflejos'] > 0:
         cuales = np.flatnonzero(valido & (lum > 0.003))
         lab = zonas(lin, lin @ LUM + 1e-4, cuales, centros)
-        n_corr = corregir_reflejos(lin, cuales, lab, pos.reshape(-1, 3)[cuales], K, op['tope'])
-        print(f'[luz] reflejos con el color de otra zona: {n_corr / cuales.size * 100:.1f} % de la textura')
+        suma, celda = cercania(pos.reshape(-1, 3)[cuales])
+        n_corr = corregir_zonas(lin, cuales, lab, suma, celda, K, op['tope'])
+        print(f'[luz] texels que eran de otra zona: {n_corr / cuales.size * 100:.1f} % de la textura')
         lo = lin[cuales] @ LUM + 1e-4
-        med = np.array([np.median(lo[lab == k]) if (lab == k).any() else 1.0 for k in range(K)])
-        exceso = lo / med[lab]
+        exceso = lo / referencia(lo, lab, suma, celda, K)
         tope = op['tope']
         nuevo = np.where(exceso > tope, tope + (exceso - tope) * (1 - op['reflejos']), exceso)
         lin[cuales] *= (nuevo / np.maximum(exceso, 1e-6))[:, None]
