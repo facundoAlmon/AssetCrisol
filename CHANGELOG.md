@@ -7,6 +7,12 @@ cualquier versión puede cambiar el formato de `personaje.json` o de las hojas (
 
 ## [Sin publicar]
 
+## [0.5.1] - 2026-12-25
+
+Arregla el filtro de brillos, que en la 0.5.0 volvía gris el blanco de los ojos de lo pintado con UltraTex, y los
+humanoides nuevos pasan a pintarse con UltraTex Modular. La imagen Docker está en
+`ghcr.io/facundoalmon/assetcrisol:0.5.1`.
+
 ### Cambiado
 - La receta `humanoide` pinta con UltraTex Modular (`malla.ultratex.modular: true`): menos rayas y manchas en la ropa y
   el pelo. Los personajes existentes conservan su json. Necesita los nodos UltraTex-ComfyUI-nodes: en una instalación
@@ -327,7 +333,8 @@ está en `ghcr.io/facundoalmon/assetcrisol:0.1.0-alpha.1`.
 - Hojas con `.json` estilo Aseprite para otros motores; `render.emisivo`; vitrina de los ejemplos.
 - `tests/humo.py`: test de humo sin generación (~3 min).
 
-[Sin publicar]: https://github.com/facundoAlmon/AssetCrisol/compare/v0.5.0...main
+[Sin publicar]: https://github.com/facundoAlmon/AssetCrisol/compare/v0.5.1...main
+[0.5.1]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.5.1
 [0.5.0]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.5.0
 [0.4.0]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.4.0
 [0.3.0-alpha.1]: https://github.com/facundoAlmon/AssetCrisol/releases/tag/v0.3.0-alpha.1
